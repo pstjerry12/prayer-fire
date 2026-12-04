@@ -34,4 +34,17 @@
         <item name="windowSplashScreenBackground">@color/splash_bg</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_blank</item>
     </style>
+
+    <!-- The full-screen alarm screen (AlarmRingActivity). It is an AppCompat screen, so it MUST use an AppCompat theme:
+         it used to borrow the launch theme above (Theme.SplashScreen, not AppCompat), which made Android close the app
+         with "You need to use a Theme.AppCompat theme" the moment the alarm screen opened over the lock screen.
+         Dark background, the same colour the screen paints itself, so there is no flash. -->
+    <style name="AppTheme.AlarmRing" parent="Theme.AppCompat.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/alarm_ring_bg</item>
+        <item name="android:statusBarColor">@color/alarm_ring_bg</item>
+        <item name="android:navigationBarColor">@color/alarm_ring_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
 </resources>

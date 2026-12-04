@@ -1,20 +1,35 @@
 // Service worker for Prayer Fire.
 //
 // Does three jobs:
-//   1. Offline support — caches the app shell + static assets so the app
-//      loads and works without an internet connection.
+//   1. Offline support — caches the app shell + static files (JS, CSS, fonts,
+//      images, Bible book files) so the app opens and reads without internet.
 //   2. Notifications — lets the browser show prayer-time alarms (and the
 //      notification-click handler below focuses the app).
 //   3. Installability (PWA) — via the manifest.
+//
+// What it must NEVER keep (version 3 fixes these; each one made the app misbehave):
+//   - /api/... answers (sign-in state, plans, alerts, groups...). Serving a saved copy first meant the app was
+//     always one step behind: signed out after signing in, "Free" after subscribing, old counts.
+//   - Next.js page data (requests with the RSC header or ?_rsc=). After every website update a saved copy
+//     belongs to the OLD version, which makes Next.js throw the page away and reload it: the screen "blinks".
+//   - Anything from other websites (Google, YouTube, Supabase...). Those copies were never refreshed and
+//     filled the phone's storage.
+//   - Audio and video (range requests), which break when answered from a saved copy.
 
-const CACHE_NAME = 'pfm-cache-v2';
+const CACHE_NAME = 'pfm-cache-v3';
 
 const PRECACHE_URLS = ['/logo-sm.png', '/manifest.webmanifest'];
+
+// When the network is this slow to answer a page, show the saved copy instead of a frozen screen.
+const NAVIGATION_TIMEOUT_MS = 7000;
+
+// Saved copies kept in total, oldest removed first, so the cache cannot grow without end.
+const MAX_ENTRIES = 400;
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS)).catch(() => {})
   );
 });
 
@@ -29,61 +44,93 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Runtime caching strategy:
-//  - Page navigations: network-first (always fresh when online), falling back
-//    to the cached page when offline.
-//  - Same-origin static assets (JS/CSS/fonts/images): cache-first with a
-//    background refresh (stale-while-revalidate) — instant + offline-safe.
+function isStaticAsset(url) {
+  if (url.pathname.startsWith('/_next/static/')) return true;
+  if (url.pathname.startsWith('/bible-data/')) return true;
+  return /\.(?:js|css|woff2?|ttf|otf|png|jpe?g|gif|webp|avif|svg|ico|json|webmanifest)$/i.test(url.pathname);
+}
+
+async function trimCache(cache) {
+  try {
+    const keys = await cache.keys();
+    const extra = keys.length - MAX_ENTRIES;
+    for (let i = 0; i < extra; i++) await cache.delete(keys[i]);
+  } catch {
+    // ignore
+  }
+}
+
+function save(req, res) {
+  if (!res || res.status !== 200 || res.type !== 'basic') return;
+  const copy = res.clone();
+  caches
+    .open(CACHE_NAME)
+    .then((cache) => cache.put(req, copy).then(() => trimCache(cache)))
+    .catch(() => {});
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
 
-  // Update checks and everything in the admin back office must always hit the
-  // network, never the cache — stale numbers there (e.g. who opened the app
-  // today) would be actively misleading.
-  if (url.pathname === '/api/app-version' || url.pathname.startsWith('/api/admin/')) return;
+  // Other websites: let the browser handle them normally (never saved here).
+  if (url.origin !== self.location.origin) return;
+
+  // Live data and Next.js page data: always straight from the network.
+  if (url.pathname.startsWith('/api/')) return;
+  if (url.searchParams.has('_rsc') || req.headers.get('RSC') || req.headers.get('Next-Router-Prefetch')) return;
+
+  // Audio / video and partial downloads.
+  if (req.headers.has('range') || req.destination === 'audio' || req.destination === 'video') return;
 
   // ── Navigation (HTML pages) ──────────────────────────────────────
+  // Network first (always the newest version when online). If the network fails, or is so slow that the
+  // screen would sit frozen, the saved copy is shown instead.
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+      (async () => {
+        const network = fetch(req).then((res) => {
+          save(req, res);
           return res;
-        })
-        .catch(() =>
-          caches.match(req).then((cached) => cached || caches.match('/'))
-        )
+        });
+        network.catch(() => {}); // a late failure after the saved copy was shown is not an error
+        const cached = await caches.match(req);
+        if (!cached) {
+          try {
+            return await network;
+          } catch {
+            return (await caches.match('/')) || Response.error();
+          }
+        }
+        const timeout = new Promise((resolve) => setTimeout(() => resolve(cached), NAVIGATION_TIMEOUT_MS));
+        try {
+          return await Promise.race([network, timeout]);
+        } catch {
+          return cached;
+        }
+      })()
     );
     return;
   }
 
-  // ── Same-origin static assets ────────────────────────────────────
-  if (url.origin === self.location.origin) {
+  // ── Static files (JS/CSS/fonts/images/Bible books) ───────────────
+  // Saved copy first (instant and offline-safe), refreshed in the background.
+  if (isStaticAsset(url)) {
     event.respondWith(
       caches.match(req).then((cached) => {
         const network = fetch(req)
           .then((res) => {
-            if (res && res.status === 200 && res.type === 'basic') {
-              const copy = res.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-            }
+            save(req, res);
             return res;
           })
-          .catch(() => cached);
+          .catch(() => cached || Response.error());
         return cached || network;
       })
     );
-    return;
   }
-
-  // ── Cross-origin (e.g. Google) ───────────────────────────────────
-  event.respondWith(
-    caches.match(req).then((cached) => cached || fetch(req).catch(() => cached))
-  );
+  // Anything else: the browser handles it normally.
 });
 
 // When the user taps a prayer-time notification, focus the app.

@@ -439,9 +439,9 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialMode = 'l
                     {agreedTerms && <Check className="w-3.5 h-3.5 text-on-acc" />}
                   </button>
                   <span className="text-ink-muted text-xs leading-relaxed">
-                    I agree to the{' '}
+                    {t('authModal.agreePrefix')}{' '}
                     <button type="button" onClick={() => setLegalDoc('terms')} className="text-acc-strong font-semibold hover:underline">{t('legal.terms')}</button>{' '}
-                    and{' '}
+                    {t('authModal.agreeAnd')}{' '}
                     <button type="button" onClick={() => setLegalDoc('privacy')} className="text-acc-strong font-semibold hover:underline">{t('legal.privacy')}</button>
                     .
                   </span>
@@ -453,7 +453,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialMode = 'l
                   className="w-full py-3 bg-acc text-on-acc rounded-xl font-bold hover:bg-acc-hover transition-all disabled:opacity-60 flex items-center justify-center gap-2"
                 >
                   {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-                  Create Account
+                  {t('authModal.createAccount')}
                 </button>
               </form>
             )}

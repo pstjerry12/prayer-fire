@@ -139,6 +139,67 @@ class AlarmRingService : Service() {
                 // background-launch restriction — the alarm is already silenced
             }
         }
+
+        private const val FALLBACK_CHANNEL_ID = "prayer_alarm_basic"
+        private const val FALLBACK_NOTIFICATION_ID = 7720
+
+        /**
+         * Used only when Android will not let the ringing service start (see AlarmReceiver): an ordinary high-priority
+         * notification that plays the phone's alarm sound once, with the Pray Now button. Never throws.
+         */
+        fun showFallbackNotification(context: Context, alarm: ScheduledAlarm) {
+            try {
+                val app = context.applicationContext
+                val nm = app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                val sound = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_ALARM)
+                    ?: android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && nm.getNotificationChannel(FALLBACK_CHANNEL_ID) == null) {
+                    val channel = NotificationChannel(FALLBACK_CHANNEL_ID, "Prayer reminders", NotificationManager.IMPORTANCE_HIGH).apply {
+                        description = "Prayer times when the full alarm cannot ring"
+                        setSound(
+                            sound,
+                            AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_ALARM)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                .build()
+                        )
+                        enableVibration(true)
+                        lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                    }
+                    nm.createNotificationChannel(channel)
+                }
+                val pray = PendingIntent.getActivity(
+                    app, alarm.id.hashCode() + 4,
+                    Intent(app, AlarmPrayActivity::class.java).apply {
+                        putExtra(AlarmScheduler.EXTRA_ID, alarm.id)
+                        putExtra(AlarmScheduler.EXTRA_LABEL, alarm.label)
+                        putExtra(AlarmScheduler.EXTRA_TONE, alarm.tone)
+                        putExtra(AlarmScheduler.EXTRA_KIND, alarm.kind)
+                        putExtra(AlarmScheduler.EXTRA_CALL_URL, alarm.callUrl)
+                    }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_HISTORY),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                val body = (if (alarm.isGroup) AlarmText.get(app, "groupBody", "{label} — your group is praying together.") else AlarmText.get(app, "body", "{label} — it's time to pray!")).replace("{label}", alarm.label)
+                val notification = NotificationCompat.Builder(app, FALLBACK_CHANNEL_ID)
+                    .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                    .setContentTitle(AlarmText.get(app, "title", "🔥 Prayer Time"))
+                    .setContentText(body)
+                    .setPriority(NotificationCompat.PRIORITY_HIGH)
+                    .setCategory(NotificationCompat.CATEGORY_ALARM)
+                    .setSound(sound)
+                    .setContentIntent(pray)
+                    .addAction(
+                        android.R.drawable.ic_menu_send,
+                        if (alarm.isGroup) AlarmText.get(app, "joinLive", "Join Live Prayer") else AlarmText.get(app, "prayNow", "Pray Now"),
+                        pray
+                    )
+                    .setAutoCancel(true)
+                    .build()
+                nm.notify(FALLBACK_NOTIFICATION_ID, notification)
+            } catch (e: Exception) {
+                // notifications are switched off: nothing more can be shown
+            }
+        }
     }
 
     private var wakeLock: PowerManager.WakeLock? = null
@@ -166,7 +227,14 @@ class AlarmRingService : Service() {
         val callUrl = intent?.getStringExtra(AlarmScheduler.EXTRA_CALL_URL) ?: ""
         val alarm = ScheduledAlarm(id, 0, 0, label, tone, kind, callUrl)
 
-        startForeground(NOTIFICATION_ID, buildNotification(alarm))
+        try {
+            startForeground(NOTIFICATION_ID, buildNotification(alarm))
+        } catch (e: Exception) {
+            // Android would not let the ringing start (background limits). Show the plain reminder instead of crashing.
+            showFallbackNotification(this, alarm)
+            stopSelf()
+            return START_NOT_STICKY
+        }
         ringing = true
         acquireWakeLock()
         startRinging(tone)

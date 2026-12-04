@@ -36,6 +36,17 @@ class AlarmReceiver : BroadcastReceiver() {
             putExtra(AlarmScheduler.EXTRA_KIND, kind)
             putExtra(AlarmScheduler.EXTRA_CALL_URL, callUrl)
         }
-        ContextCompat.startForegroundService(context, serviceIntent)
+        try {
+            ContextCompat.startForegroundService(context, serviceIntent)
+        } catch (e: Exception) {
+            // Android 12+ refuses to start the ringing service when this alarm was not an exact one (the
+            // "Alarms & reminders" permission is off, so it was set as an ordinary alarm) or when the phone limits the
+            // app in the background. That used to close the app ("Prayer Fire keeps stopping") and nothing rang.
+            // Show the prayer-time notification with the phone's alarm sound instead.
+            AlarmRingService.showFallbackNotification(
+                context,
+                ScheduledAlarm(id, 0, 0, label, tone, kind, callUrl)
+            )
+        }
     }
 }
