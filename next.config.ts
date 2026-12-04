@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // The offline helper (service worker): always checked fresh, so a fix to it reaches every phone on its next open.
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
+      },
+      {
         // One small file per Bible book and translation (see scripts/split-bible.mjs). The folder name carries the
         // version, so these can be cached for a year without ever going stale.
         source: "/bible-data/:path*",

@@ -129,8 +129,14 @@
         <receiver
             android:name=".alarmengine.BootReceiver"
             android:exported="false">
+            <!-- Alarms are lost when the phone restarts, and can be lost when the app is updated or the clock / time
+                 zone changes, so every stored prayer time is set again after each of these. -->
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
 
@@ -144,7 +150,7 @@
             android:exported="false"
             android:launchMode="singleInstance"
             android:excludeFromRecents="true"
-            android:theme="@style/AppTheme.NoActionBarLaunch" />
+            android:theme="@style/AppTheme.AlarmRing" />
 
         <!-- The notification's Stop and Snooze buttons: silence the alarm, open nothing. -->
         <receiver

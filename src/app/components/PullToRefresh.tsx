@@ -17,6 +17,25 @@ const MAX_PULL = 100;
  * to force a genuinely fresh load instead of force-stop + clear
  * cache + reopen.
  */
+/**
+ * True when the finger is on something that scrolls by itself and is not at its top (a chapter list, a modal, the
+ * side menu...), or when a pop-up is open. Pulling down there means "scroll up", not "reload the app": treating it as
+ * a reload made the whole app flash and lose the reader's place.
+ */
+function touchBelongsToInnerScroll(target: EventTarget | null): boolean {
+  if (typeof document !== 'undefined' && document.querySelector('[role="dialog"]:not([aria-hidden="true"]), [aria-modal="true"]:not([aria-hidden="true"])')) return true;
+  let el = target instanceof Element ? target : null;
+  while (el && el !== document.body) {
+    if (el instanceof HTMLElement) {
+      if (el.scrollTop > 0) return true;
+      const style = window.getComputedStyle(el);
+      if (style.position === 'fixed') return true; // sheets, drawers and overlays sit on top of the page
+    }
+    el = el.parentElement;
+  }
+  return false;
+}
+
 export default function PullToRefresh({ children }: { children: ReactNode }) {
   const startYRef = useRef<number | null>(null);
   const [pullDistance, setPullDistance] = useState(0);
@@ -24,7 +43,7 @@ export default function PullToRefresh({ children }: { children: ReactNode }) {
   const [refreshing, setRefreshing] = useState(false);
 
   const onTouchStart = (e: TouchEvent) => {
-    if (refreshing || window.scrollY > 0) {
+    if (refreshing || window.scrollY > 0 || touchBelongsToInnerScroll(e.target)) {
       startYRef.current = null;
       return;
     }

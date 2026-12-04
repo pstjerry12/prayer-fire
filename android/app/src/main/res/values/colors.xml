@@ -11,4 +11,6 @@
          page colour the web app's own boot animation starts on, so there is only ONE visible start-up (night version
          in values-night). -->
     <color name="splash_bg">#F0E9DA</color>
+    <!-- Background of the full-screen alarm screen (same as AlarmRingActivity.BACKGROUND). -->
+    <color name="alarm_ring_bg">#0B1712</color>
 </resources>
