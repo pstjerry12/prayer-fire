@@ -67,4 +67,15 @@ ok(answered(`${site}/bible-data/v1/kjv/GEN.json`), 'sw serves Bible books (offli
 ok(answered(`${site}/startup`, { mode: 'navigate' }), 'sw handles page loads (offline fallback)');
 ok(read('public/sw.js').includes("'pfm-cache-v3'"), 'old poisoned cache is cleared by the new cache name');
 
+// 7. Release build is shrunk/obfuscated by R8 (Play "DEX code optimisation"), without breaking what is found by name.
+const appGradle = read('android/app/build.gradle');
+const releaseBlock = appGradle.slice(appGradle.indexOf('release {', appGradle.indexOf('buildTypes')));
+ok(/minifyEnabled true/.test(releaseBlock.slice(0, 1200)), 'release build has minifyEnabled true');
+ok(/shrinkResources false/.test(releaseBlock.slice(0, 1200)), 'resource shrinking stays off (alarm tones are found by name)');
+ok(releaseBlock.includes("proguard-android-optimize.txt"), 'uses the optimize default rules');
+const rules = read('android/app/proguard-rules.pro');
+for (const r of ['-keep class com.prayerfire.app.** { *; }', '-keep class com.getcapacitor.** { *; }', '@android.webkit.JavascriptInterface', '-keep class com.revenuecat.purchases.capacitor.** { *; }']) {
+  ok(rules.includes(r), `keep rule: ${r}`);
+}
+
 console.log(`stability: all ${checks} checks passed`);
