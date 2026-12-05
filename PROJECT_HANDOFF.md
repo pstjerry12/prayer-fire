@@ -771,6 +771,7 @@ Notes:
 ## 14. Recent change log (closed-test period, newest first)
 | PR | Change |
 |---|---|
+| next | **Legal operator (2026-12-05, web only):** Terms (sections 1, 14, 16), Privacy Policy (sections 1, 13) and About now name **Nexus Digital Collective Ltd** as owner and operator (`OPERATOR` in `src/app/data/legal.ts`; `about.operatedBy` in all 4 locales); "Last updated" 5 December 2026. Play Console Terms of Service URL: https://prayer-fire.vercel.app/terms |
 | next | **Stability fixes (2026-12-04, Android build 35 / 1.0.34):** alarm screen crash (wrong theme), app closing when Android frees the page engine's memory, crash when an inexact alarm cannot start the ringing service, alarms re-armed after update / clock change, service worker no longer serves stale API and page data (the "blink"), "Something went wrong" screens with auto-reload after a deploy, safer pull-to-refresh, sign-up agreement line translated. See §5 "Stability fixes" |
 | next | **Play account transfer (2026-11-12):** app moved to the Nexus Digital Collective Ltd organisation Play Console (ID 6202479642124337067); post-transfer audit in `docs/PLAY-TRANSFER-AUDIT.md`. |
 | next | **Combined update (2026-11-07):** 4 languages from `locales/*.json` with a Language button (Home header, side menu, Settings) and instant switch; Home feature-card row (later replaced by the Features page, see "Features page and side menu"); dark evergreen side menu; real AdMob ids (build 34 / 1.0.33), ads on Home only, 4 s launch delay, off after an alarm; native alarm text localised. |
