@@ -7,14 +7,16 @@ export interface LegalSection {
 }
 
 /** Shown on every legal page. Change it here whenever the text below changes (do not use today's date: it must stay fixed). */
-export const LEGAL_UPDATED = '5 November 2026';
+export const LEGAL_UPDATED = '5 December 2026';
 export const CONTACT_EMAIL = 'prayerfiremovemnt@gmail.com';
+/** The company that owns and runs Prayer Fire (the Google Play developer since the November 2026 account transfer). */
+export const OPERATOR = 'Nexus Digital Collective Ltd';
 export const DELETE_ACCOUNT_PATH = '/delete-account';
 
 export const TERMS_SECTIONS: LegalSection[] = [
   {
     title: '1. Acceptance of Terms',
-    body: 'By creating an account or using Prayer Fire ("the Service"), you agree to these Terms of Service, our Privacy Policy and our Community Guidelines. If you do not agree, please do not use the Service.',
+    body: `Prayer Fire ("the Service") is owned and operated by ${OPERATOR} ("we", "us"). By creating an account or using the Service, you agree to these Terms of Service, our Privacy Policy and our Community Guidelines. If you do not agree, please do not use the Service.`,
   },
   {
     title: '2. Nature of the Service',
@@ -72,7 +74,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
   },
   {
     title: '14. Limitation of Liability',
-    body: 'To the fullest extent permitted by law, Prayer Fire and its operators shall not be liable for any indirect, incidental, special, or consequential damages arising from your use of the Service. Nothing in these Terms limits any right you have under the law that cannot be limited.',
+    body: `To the fullest extent permitted by law, Prayer Fire and ${OPERATOR} shall not be liable for any indirect, incidental, special, or consequential damages arising from your use of the Service. Nothing in these Terms limits any right you have under the law that cannot be limited.`,
   },
   {
     title: '15. Changes to These Terms',
@@ -80,14 +82,14 @@ export const TERMS_SECTIONS: LegalSection[] = [
   },
   {
     title: '16. Governing law and contact',
-    body: `These Terms are governed by the laws of the Federal Republic of Nigeria, without taking away any consumer protection that applies to you where you live. For questions about these Terms, contact us at ${CONTACT_EMAIL}.`,
+    body: `These Terms are governed by the laws of the Federal Republic of Nigeria, without taking away any consumer protection that applies to you where you live. For questions about these Terms, contact ${OPERATOR} at ${CONTACT_EMAIL}.`,
   },
 ];
 
 export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     title: '1. Who we are',
-    body: `Prayer Fire ("we", "us", "the app") is operated by Prayer Fire Movement. We are the controller of the personal data described here. Contact and data-protection enquiries: ${CONTACT_EMAIL}.`,
+    body: `Prayer Fire ("we", "us", "the app") is owned and operated by ${OPERATOR}. We are the controller of the personal data described here. Contact and data-protection enquiries: ${CONTACT_EMAIL}.`,
   },
   {
     title: '2. Information we collect',
@@ -170,7 +172,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   },
   {
     title: '13. Contact',
-    body: `For privacy questions or to use your rights, contact us at ${CONTACT_EMAIL}.`,
+    body: `For privacy questions or to use your rights, contact ${OPERATOR} at ${CONTACT_EMAIL}.`,
   },
 ];
 
