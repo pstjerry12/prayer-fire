@@ -65,8 +65,14 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // R8 code shrinking and obfuscation. Google Play asks for this ("DEX code optimisation is below our
+            // threshold", fix by Feb 2027): a smaller app that starts faster and uses less memory. Keep rules for
+            // Capacitor plugins come from the libraries themselves; Prayer Fire's own rules are in proguard-rules.pro.
+            // Resource shrinking stays OFF: the alarm tones in res/raw are looked up by name at run time
+            // (AlarmRingService.startRinging), so they would look unused and be removed.
+            minifyEnabled true
+            shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (keystorePropertiesFile.exists()) {
                 signingConfig signingConfigs.release
             }
