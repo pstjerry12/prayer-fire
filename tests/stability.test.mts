@@ -64,6 +64,11 @@ ok(!answered('https://ebhlmjryezzxtoymoetn.supabase.co/rest/v1/x'), 'sw leaves o
 ok(!answered(`${site}/sounds/classic.mp3`, { headers: { Range: 'bytes=0-' } }), 'sw leaves range requests alone');
 ok(answered(`${site}/_next/static/chunks/main.js`), 'sw serves static chunks (offline)');
 ok(answered(`${site}/bible-data/v1/kjv/GEN.json`), 'sw serves Bible books (offline)');
+const swText = read('public/sw.js');
+ok(swText.includes("const BIBLE_CACHE = 'pfm-bible-v1'") && swText.includes('k !== BIBLE_CACHE'), 'offline Bible box is never deleted on update');
+ok(read('src/lib/bible/offline.ts').includes("export const BIBLE_CACHE = 'pfm-bible-v1'"), 'page and service worker use the same offline Bible box');
+ok(read('src/lib/bible/loadTranslation.ts').includes('readSavedBook(id, osis)'), 'Bible reads the saved copy first');
+ok(read('src/app/AppShell.tsx').includes('<BibleOfflineSync />'), 'the chosen Bible is saved in the background');
 ok(answered(`${site}/startup`, { mode: 'navigate' }), 'sw handles page loads (offline fallback)');
 ok(read('public/sw.js').includes("'pfm-cache-v3'"), 'old poisoned cache is cleared by the new cache name');
 
