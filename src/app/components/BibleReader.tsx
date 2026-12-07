@@ -25,6 +25,7 @@ import {
 } from '@/lib/study';
 import { BOOKMARK_BG, HIGHLIGHT_STYLES, READING_BG } from '@/lib/highlightStyles';
 import { loadChapter as loadChapterData, type BibleVerse } from '@/lib/bible/loadTranslation';
+import BibleOfflineStatus from './BibleOfflineStatus';
 import {
   BIBLE_TRANSLATIONS,
   DEFAULT_TRANSLATION,
@@ -449,6 +450,7 @@ export default function BibleReader() {
           );
         })}
       </div>
+      <BibleOfflineStatus translation={translationId} />
 
       {/* ── Reading voice: the phone's own (free) or a premium voice (subscribers); only shown once premium voices are switched on ── */}
       <PremiumVoicePicker translation={translationId} book={currentBook.osis} bookName={currentBook.name} chapter={chapter} chapters={currentBook.chapters} onChange={setPremiumVoiceState} />
@@ -644,7 +646,9 @@ export default function BibleReader() {
             ) : unavailable ? (
               <div className="text-center py-12">
                 <AlertTriangle className="w-8 h-8 text-acc-strong mx-auto mb-2" />
-                <p className="text-ink-muted text-sm">{t('bibleReader.thisTranslationIsUnavailablePlease')}</p>
+                <p className="text-ink-muted text-sm">
+                  {typeof navigator !== 'undefined' && navigator.onLine === false ? t('bibleOffline.offlineMissing') : t('bibleReader.thisTranslationIsUnavailablePlease')}
+                </p>
                 <button onClick={() => loadChapter(currentBook.osis, chapter, translationId)} className="mt-3 px-4 py-2 bg-acc text-on-acc rounded-lg text-sm font-bold">{t('bibleReader.retry')}</button>
               </div>
             ) : verses ? (

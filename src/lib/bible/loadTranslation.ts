@@ -1,4 +1,5 @@
 import type { TranslationId } from './translations';
+import { bookUrl, readSavedBook, saveBookResponse } from './offline';
 
 export interface BibleVerse {
   number: number;
@@ -53,7 +54,6 @@ const inflight = new Map<TranslationId, Promise<BibleData>>();
  * whole 4.9 MB). loadBook / loadChapter are what the screens use. The whole translation (loadTranslation below) is
  * now only needed for searching the whole Bible, and as the fallback if a book file cannot be fetched.
  */
-const BOOK_BASE = '/bible-data/v1';
 const bookCache = new Map<string, BibleBookData>();
 const bookInflight = new Map<string, Promise<BibleBookData | undefined>>();
 
@@ -67,11 +67,28 @@ export function loadBook(id: TranslationId, osis: string): Promise<BibleBookData
   const pending = bookInflight.get(key);
   if (pending) return pending;
 
-  const promise = fetch(`${BOOK_BASE}/${id}/${encodeURIComponent(osis)}.json`)
-    .then((res) => {
+  const promise = (async () => {
+    // 1. The copy saved on the phone (the offline Bible, see offline.ts): instant, and works with no internet.
+    const saved = await readSavedBook(id, osis);
+    if (saved) {
+      try {
+        return (await saved.json()) as BibleBookData;
+      } catch {
+        // damaged copy: fetch it again below
+      }
+    }
+    // 2. The internet, given up after 12 s so a weak connection cannot leave the reader spinning; the copy is kept.
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 12_000);
+    try {
+      const res = await fetch(bookUrl(id, osis), { signal: ctrl.signal });
       if (!res.ok) throw new Error(`Bible book ${key}: ${res.status}`);
-      return res.json() as Promise<BibleBookData>;
-    })
+      await saveBookResponse(id, osis, res.clone());
+      return (await res.json()) as BibleBookData;
+    } finally {
+      clearTimeout(timer);
+    }
+  })()
     .catch(async () => {
       // Offline, or the file is missing: fall back to the whole translation (which an older copy of the app may
       // already have cached on this phone).

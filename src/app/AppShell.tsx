@@ -29,6 +29,7 @@ import FreeModeBanner from './components/FreeModeBanner';
 import SignInGate, { useSignInRequired } from './components/SignInGate';
 import NavProgress from './components/NavProgress';
 import PrefetchRoutes from './components/PrefetchRoutes';
+import BibleOfflineSync from './components/BibleOfflineSync';
 
 function Overlays() {
   const {
@@ -138,6 +139,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       <SplashScreen />
       <NavProgress />
       <PrefetchRoutes />
+      <BibleOfflineSync />
       <ServiceWorkerRegister />
       <RouteMemory />
       <SessionGuard />

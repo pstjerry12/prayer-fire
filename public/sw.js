@@ -2,7 +2,7 @@
 //
 // Does three jobs:
 //   1. Offline support — caches the app shell + static files (JS, CSS, fonts,
-//      images, Bible book files) so the app opens and reads without internet.
+//      images) so the app opens without internet, and keeps the offline Bible.
 //   2. Notifications — lets the browser show prayer-time alarms (and the
 //      notification-click handler below focuses the app).
 //   3. Installability (PWA) — via the manifest.
@@ -17,6 +17,10 @@
 //   - Audio and video (range requests), which break when answered from a saved copy.
 
 const CACHE_NAME = 'pfm-cache-v3';
+
+// The offline Bible: one file per book and translation, saved in its own box that is never emptied or trimmed (the
+// app fills it in the background, see src/lib/bible/offline.ts, which uses the same name). Keep the two in step.
+const BIBLE_CACHE = 'pfm-bible-v1';
 
 const PRECACHE_URLS = ['/logo-sm.png', '/manifest.webmanifest'];
 
@@ -38,7 +42,7 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+        Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== BIBLE_CACHE).map((k) => caches.delete(k)))
       )
       .then(() => self.clients.claim())
   );
@@ -46,7 +50,6 @@ self.addEventListener('activate', (event) => {
 
 function isStaticAsset(url) {
   if (url.pathname.startsWith('/_next/static/')) return true;
-  if (url.pathname.startsWith('/bible-data/')) return true;
   return /\.(?:js|css|woff2?|ttf|otf|png|jpe?g|gif|webp|avif|svg|ico|json|webmanifest)$/i.test(url.pathname);
 }
 
@@ -115,7 +118,21 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // ── Static files (JS/CSS/fonts/images/Bible books) ───────────────
+  // ── Bible books: the saved copy first (works offline), else the internet, keeping a copy ──
+  if (url.pathname.startsWith('/bible-data/')) {
+    event.respondWith(
+      caches.open(BIBLE_CACHE).then(async (cache) => {
+        const saved = await cache.match(req);
+        if (saved) return saved;
+        const res = await fetch(req);
+        if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
+        return res;
+      }).catch(() => fetch(req))
+    );
+    return;
+  }
+
+  // ── Static files (JS/CSS/fonts/images) ───────────────────────────
   // Saved copy first (instant and offline-safe), refreshed in the background.
   if (isStaticAsset(url)) {
     event.respondWith(
