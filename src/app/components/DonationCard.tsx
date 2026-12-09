@@ -5,12 +5,57 @@ import { HandHeart, Heart, ChevronDown, Loader2 } from 'lucide-react';
 import { cn } from '../utils/cn';
 import { openFlutterwave } from '@/lib/flutterwave';
 import { useI18n } from '@/app/i18n';
+import { getNativePlatform } from '@/lib/capacitorAlarm';
+import PlayGifts from './PlayGifts';
 
 type GiveCurrency = 'NGN' | 'USD' | 'GBP' | 'EUR';
 
 const ANONYMOUS_DONOR_EMAIL = 'donor@prayerfiremovement.com';
 
+/**
+ * "Partner With Us". In the Android app, giving goes through Google Play only (PlayGifts);
+ * Flutterwave is used on the website alone and is never shown inside the app.
+ */
 export default function DonationCard() {
+  const platform = usePlatformSettled();
+  if (platform === 'unknown') return null; // never flash the Flutterwave card inside the app
+  return platform === 'android' ? <PlayGifts /> : <WebDonationCard />;
+}
+
+/**
+ * Like useAndroidApp, but also says when it is sure the page is NOT the app: the app loads the
+ * live site, so the native bridge can read "web" for the first instants. "web" is only trusted
+ * after the same re-checks useAndroidApp makes (6 checks, 400 ms apart).
+ */
+function usePlatformSettled(): 'unknown' | 'android' | 'web' {
+  const [platform, setPlatform] = useState<'unknown' | 'android' | 'web'>('unknown');
+  useEffect(() => {
+    let cancelled = false;
+    let tries = 0;
+    const check = async () => {
+      let isAndroid = getNativePlatform() === 'android';
+      if (!isAndroid) {
+        try {
+          const { Capacitor } = await import('@capacitor/core');
+          isAndroid = Capacitor.getPlatform() === 'android';
+        } catch {
+          isAndroid = false;
+        }
+      }
+      if (cancelled) return;
+      if (isAndroid) setPlatform('android');
+      else if (tries++ < 5) setTimeout(check, 400);
+      else setPlatform('web');
+    };
+    void check();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return platform;
+}
+
+function WebDonationCard() {
   const { t, tr } = useI18n();
   const [expanded, setExpanded] = useState(false);
   const [currency, setCurrency] = useState<GiveCurrency>('NGN');

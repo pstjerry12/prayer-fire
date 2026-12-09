@@ -61,6 +61,11 @@ assert.ok(refund.action === "expire" && refund.status === "REFUNDED");
 assert.equal(decideWebhook({ type: "TEST" }, now).action, "ignore");
 assert.equal(decideWebhook({ ...base, type: "RENEWAL", entitlement_ids: ["other"], product_id: "x:y" }, now).action, "ignore");
 assert.equal(decideWebhook({ ...base, type: "RENEWAL", app_user_id: "$RCAnonymousID:abc" }, now).action, "ignore");
+// a "Partner With Us" gift (one-time Play product, no entitlement) unlocks nothing
+for (const amount of [1000, 2000, 5000, 10000, 20000]) {
+  const gift = { ...base, type: "NON_RENEWING_PURCHASE", product_id: `partner_gift_${amount}`, entitlement_ids: null, expiration_at_ms: undefined };
+  assert.equal(decideWebhook(gift, now).action, "ignore", `partner_gift_${amount}`);
+}
 const alias = decideWebhook({ ...base, type: "RENEWAL", app_user_id: "$RCAnonymousID:abc", aliases: ["$RCAnonymousID:abc", "user_999"] }, now);
 assert.ok(alias.action === "set" && alias.update.userId === "user_999");
 const tr = decideWebhook({ type: "TRANSFER", transferred_from: ["a"], transferred_to: ["b"], event_timestamp_ms: now.getTime() }, now);

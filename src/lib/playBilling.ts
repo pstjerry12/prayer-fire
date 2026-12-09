@@ -219,6 +219,65 @@ export async function purchasePlan(option: PlanOption, current?: Pick<Subscripti
   }
 }
 
+// ── Partner gifts (one-time, consumable Google Play products) ──────────────────────────────────
+// "Partner With Us" giving in the Android app. The publisher is a company (Nexus Digital Collective
+// Ltd), not a registered charity, so Google Play's donation exemption does not apply: gifts are sold
+// through Play Billing like any digital product. A gift unlocks NOTHING: the products are not attached
+// to any RevenueCat entitlement, so the webhook ignores them (eventTier returns null).
+
+/** RevenueCat offering holding the gift packages gift_1000 … gift_20000 (products partner_gift_*). */
+export const GIFT_OFFERING_ID = 'partner_gifts';
+
+export interface GiftOption {
+  id: string; // RevenueCat package id, e.g. gift_1000
+  priceString: string; // from Google Play, in the person's currency
+  price: number; // for sorting, smallest first
+}
+
+const giftCache = new Map<string, PurchasesPackage>();
+
+/** The gifts Google Play offers this person, cheapest first. Needs a signed-in account (RevenueCat user). */
+export async function loadGiftOptions(): Promise<{ ok: true; options: GiftOption[] } | { ok: false; reason: 'not-configured' | 'signed-out' | 'unavailable' }> {
+  if (!billingConfigured()) return { ok: false, reason: 'not-configured' };
+  await pending;
+  const { purchases } = await getPurchases();
+  if (!purchases) return { ok: false, reason: 'unavailable' };
+  if (configuredFor === null) return { ok: false, reason: 'signed-out' };
+  try {
+    const offerings = await purchases.getOfferings();
+    const offering = offerings.all?.[GIFT_OFFERING_ID];
+    const packages = offering?.availablePackages ?? [];
+    giftCache.clear();
+    const options = packages.map((pkg) => {
+      giftCache.set(pkg.identifier, pkg);
+      return { id: pkg.identifier, priceString: pkg.product.priceString, price: pkg.product.price };
+    });
+    options.sort((a, b) => a.price - b.price);
+    return options.length > 0 ? { ok: true, options } : { ok: false, reason: 'unavailable' };
+  } catch (err) {
+    console.error('RevenueCat gift offerings failed', err);
+    return { ok: false, reason: 'unavailable' };
+  }
+}
+
+/** Opens Google Play's purchase sheet for one gift. RevenueCat consumes it, so the same gift can be given again. */
+export async function purchaseGift(option: GiftOption): Promise<PurchaseResult> {
+  await pending;
+  const { purchases } = await getPurchases();
+  const pkg = giftCache.get(option.id);
+  if (!purchases || !pkg) return { status: 'error', message: 'Giving is not available right now. Please try again later.' };
+  try {
+    await purchases.purchasePackage({ aPackage: pkg });
+    return { status: 'purchased' };
+  } catch (err) {
+    const friendly = friendlyPurchaseError(err);
+    if (friendly.status === 'pending') {
+      return { status: 'pending', message: 'Your gift is pending. Google Play will confirm it soon.' };
+    }
+    return friendly;
+  }
+}
+
 /** Re-links purchases the person already made with this Google account (new phone, reinstall). */
 export async function restorePurchases(): Promise<PurchaseResult> {
   await pending;
