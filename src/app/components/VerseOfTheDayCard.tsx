@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { BookOpen, ChevronDown, Play, Sparkles, Square } from 'lucide-react';
+import { BookOpen, ChevronDown, Play, Sparkles, Square, Loader2 } from 'lucide-react';
 import { cn } from '../utils/cn';
 import { KJV_BIBLE_VERSES } from '@/app/data/bibleVerses';
 import { loadChapter } from '@/lib/bible/loadTranslation';
@@ -121,8 +121,8 @@ export default function VerseOfTheDayCard({ showRead = true, compact = false }: 
             reader.reading ? 'bg-ink text-page' : 'bg-acc hover:bg-acc-hover text-on-acc'
           )}
         >
-          {reader.reading ? <Square className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
-          {reader.reading ? 'Stop' : 'Listen'}
+          {reader.starting ? <Loader2 className="w-4 h-4 animate-spin" /> : reader.reading ? <Square className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
+          {reader.starting ? 'Starting…' : reader.reading ? 'Stop' : 'Listen'}
         </button>
       </section>
     );
@@ -156,11 +156,11 @@ export default function VerseOfTheDayCard({ showRead = true, compact = false }: 
             reader.reading ? 'bg-ink text-page' : 'bg-acc hover:bg-acc-hover text-on-acc'
           )}
         >
-          {reader.reading ? <Square className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
-          {reader.reading ? 'Stop' : 'Listen'}
+          {reader.starting ? <Loader2 className="w-4 h-4 animate-spin" /> : reader.reading ? <Square className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
+          {reader.starting ? 'Starting…' : reader.reading ? 'Stop' : 'Listen'}
         </button>
       </div>
-      <ReadAloudBar state={reader.state} label={t('verseOfTheDayCard.readingTheVerseOfThe')} onPause={reader.pause} onResume={reader.resume} onStop={reader.stop} />
+      <ReadAloudBar state={reader.state} label={t('verseOfTheDayCard.readingTheVerseOfThe')} onPause={reader.pause} onResume={reader.resume} onStop={reader.stop} starting={reader.starting} />
     </section>
   );
 }
