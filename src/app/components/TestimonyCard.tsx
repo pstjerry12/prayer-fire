@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import AutoGrowTextarea from './AutoGrowTextarea';
 import { Loader2, Heart } from 'lucide-react';
 import CollapsibleToggle from './CollapsibleToggle';
 import { useI18n } from '@/app/i18n';
@@ -118,11 +119,11 @@ export default function TestimonyCard() {
                     <p className="text-ink-muted text-xs leading-relaxed mb-4">{t('testimonyCard.tellUsHowThisApp')}</p>
 
                     <label className="block text-xs font-semibold text-ink-muted mb-1.5">{t('testimonyCard.yourTestimony')}</label>
-                    <textarea
+                    <AutoGrowTextarea fullScreenTitle="Your testimony"
                       value={text}
                       onChange={(e) => { setText(e.target.value); setSubmitError(''); }}
                       placeholder={t('testimonyCard.sinceIStartedTheMidnight')}
-                      rows={4}
+                      minRows={4}
                       className="w-full bg-card border border-edge-strong rounded-lg px-3 py-2.5 text-sm text-ink placeholder-ink-faint mb-3 focus:outline-none focus:ring-2 focus:ring-acc/40 focus:border-acc resize-none"
                     />
 

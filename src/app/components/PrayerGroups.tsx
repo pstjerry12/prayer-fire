@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import AutoGrowTextarea from './AutoGrowTextarea';
 import {
   Users, Plus, ChevronRight, ChevronLeft, Send, Siren, Clock, LogOut, Trash2, ShieldCheck,
   UserPlus, Copy, Check, Pin, Flame, Lock, Globe, X, MessageCircle, HandHeart, Sparkles, Loader2, CloudUpload,
@@ -372,7 +373,7 @@ export default function PrayerGroups() {
         <p className="text-ink-muted text-xs leading-relaxed">{t('prayerGroups.youCanSetYourGroup')}</p>
         <input type="text" placeholder={t('prayerGroups.groupNameEGRedeemed')} value={newName} onChange={(e) => setNewName(e.target.value)} aria-label={t('prayerGroups.groupName')}
           className="w-full bg-card border border-edge-strong rounded-xl px-4 py-3 text-sm text-ink placeholder-ink-faint focus:outline-none focus:ring-2 focus:ring-acc-hover/40" />
-        <textarea placeholder={t('prayerGroups.descriptionWhatDoesThisGroup')} value={newDesc} onChange={(e) => setNewDesc(e.target.value)} rows={3} aria-label={t('prayerGroups.groupDescription')}
+        <AutoGrowTextarea fullScreenTitle="Group description" placeholder={t('prayerGroups.descriptionWhatDoesThisGroup')} value={newDesc} onChange={(e) => setNewDesc(e.target.value)} minRows={3} aria-label={t('prayerGroups.groupDescription')}
           className="w-full bg-card border border-edge-strong rounded-xl px-4 py-3 text-sm text-ink placeholder-ink-faint resize-none focus:outline-none focus:ring-2 focus:ring-acc-hover/40" />
         <div>
           <label className="block text-xs font-semibold text-ink-muted mb-1.5 flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {t('prayerGroups.groupPrayerTimeWestAfrica')}</label>
@@ -620,7 +621,7 @@ export default function PrayerGroups() {
               </button>
             ))}
           </div>
-          <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={2} placeholder={tr(kindInfo.hint)} aria-label={t('prayerGroups.writeAPost')} maxLength={2000}
+          <AutoGrowTextarea fullScreenTitle="Write a post" value={draft} onChange={(e) => setDraft(e.target.value)} minRows={2} placeholder={tr(kindInfo.hint)} aria-label={t('prayerGroups.writeAPost')} maxLength={2000}
             className="w-full bg-card border border-edge-strong rounded-xl px-4 py-2.5 text-sm text-ink placeholder-ink-faint resize-none focus:outline-none focus:ring-2 focus:ring-acc-hover/40" />
           <button onClick={handleSend} disabled={busy || !draft.trim()}
             className={cn('w-full py-2 text-on-acc rounded-xl font-bold text-sm flex items-center justify-center gap-1.5 disabled:opacity-60', postKind === 'alert' ? 'bg-danger hover:bg-danger' : 'bg-acc hover:bg-acc-hover')}>

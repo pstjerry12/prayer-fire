@@ -2,7 +2,8 @@
 
 import { useLayoutEffect, useRef, useState, type TextareaHTMLAttributes } from 'react';
 import { createPortal } from 'react-dom';
-import { Check } from 'lucide-react';
+import { Check, Mic, Square } from 'lucide-react';
+import { useSpeechToText } from '@/lib/clientUtils';
 
 /** Smallest height, in lines, before anything is typed. */
 const MIN_ROWS_DEFAULT = 3;
@@ -39,8 +40,17 @@ export default function AutoGrowTextarea({
 }: Props) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const [open, setOpen] = useState(false);
+  const valueRef = useRef(String(value ?? ''));
+  const onChangeProp = rest.onChange;
+  // Speaking adds the words to the end of the prayer, as if typed.
+  const speech = useSpeechToText((text) => {
+    const prev = valueRef.current;
+    const next = prev ? `${prev}${prev.endsWith('\n') ? '' : ' '}${text}` : text;
+    onChangeProp?.({ target: { value: next }, currentTarget: { value: next } } as unknown as React.ChangeEvent<HTMLTextAreaElement>);
+  });
 
   useLayoutEffect(() => {
+    valueRef.current = String(value ?? '');
     const el = ref.current;
     if (!el) return;
     el.style.height = 'auto';
@@ -48,6 +58,7 @@ export default function AutoGrowTextarea({
   }, [value]);
 
   const close = () => {
+    if (speech.isListening) speech.stopListening();
     setOpen(false);
     ref.current?.blur();
   };
@@ -96,9 +107,23 @@ export default function AutoGrowTextarea({
               aria-label={fullScreenTitle}
               className="flex-1 w-full resize-none bg-card text-ink text-lg leading-relaxed px-5 py-4 placeholder-ink-faint focus:outline-none"
             />
-            <p className="px-5 py-2 text-xs text-ink-muted bg-page">
-              Tip: press Enter to start each prayer point on a new line. It stays that way when you save and when you pray.
-            </p>
+            <div className="px-4 pt-3 pb-4 bg-page border-t border-edge space-y-2">
+              <button
+                type="button"
+                onClick={speech.isListening ? speech.stopListening : speech.startListening}
+                className={
+                  'w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-base font-bold ' +
+                  (speech.isListening ? 'bg-danger text-white' : 'bg-acc text-on-acc')
+                }
+              >
+                {speech.isListening ? <Square className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+                {speech.isListening ? 'Listening… tap to stop' : 'Speak your prayer'}
+              </button>
+              {speech.error && <p className="text-danger text-xs text-center">{speech.error}</p>}
+              <p className="text-xs text-ink-muted text-center">
+                Tip: press Enter to start each prayer point on a new line. It stays that way when you save and when you pray.
+              </p>
+            </div>
           </div>,
           document.body,
         )}

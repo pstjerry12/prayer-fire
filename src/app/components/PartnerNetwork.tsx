@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import AutoGrowTextarea from './AutoGrowTextarea';
 import Link from 'next/link';
 import { Users, Crown, Lock, Check, MapPin, Flame, Heart, Globe2 } from 'lucide-react';
 import { useApp } from '@/app/context';
@@ -82,7 +83,7 @@ export default function PartnerNetwork() {
           <div className="bg-card-2 rounded-xl p-4 mb-4 border border-edge space-y-3">
             <input type="text" placeholder={t('partnerNetwork.yourName')} value={name} onChange={(e) => setName(e.target.value)} className="w-full bg-card border border-edge-strong rounded-lg px-4 py-2 text-sm text-ink placeholder-ink-faint" />
             <input type="text" placeholder={t('partnerNetwork.locationCityCountry')} value={location} onChange={(e) => setLocation(e.target.value)} className="w-full bg-card border border-edge-strong rounded-lg px-4 py-2 text-sm text-ink placeholder-ink-faint" />
-            <textarea placeholder={t('partnerNetwork.shareYourPrayerRequest')} value={request} onChange={(e) => setRequest(e.target.value)} className="w-full bg-card border border-edge-strong rounded-lg px-4 py-2 text-sm text-ink placeholder-ink-faint resize-none h-20" />
+            <AutoGrowTextarea fullScreenTitle="Your prayer request" placeholder={t('partnerNetwork.shareYourPrayerRequest')} value={request} onChange={(e) => setRequest(e.target.value)} className="w-full bg-card border border-edge-strong rounded-lg px-4 py-2 text-sm text-ink placeholder-ink-faint resize-none h-20" />
             <button onClick={submitRequest} className="w-full py-2 bg-acc text-on-acc rounded-lg text-sm font-semibold hover:bg-acc-hover">{t('partnerNetwork.submitRequest')}</button>
           </div>
         )}

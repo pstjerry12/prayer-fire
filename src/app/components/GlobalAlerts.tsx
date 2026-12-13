@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import AutoGrowTextarea from './AutoGrowTextarea';
 import { ChevronLeft, Flame, Globe, HandHeart, Loader2, Megaphone, Plus, Send, Share2, Siren, X } from 'lucide-react';
 import { cn } from '../utils/cn';
 import { useApp } from '@/app/context';
@@ -287,9 +288,9 @@ function RaiseAltar({ onBack }: { onBack: () => void }) {
         : <select value={groupId} onChange={(e) => setGroupId(e.target.value)} aria-label={t('globalAlerts.group')} className={field}>{groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>)}
       <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={140} placeholder={t('globalAlerts.titleEGPrayFor')} aria-label={t('globalAlerts.title')} className={field} />
       <input value={country} onChange={(e) => setCountry(e.target.value)} maxLength={60} placeholder={t('globalAlerts.countryOrPlaceOptional')} aria-label={t('globalAlerts.country')} className={field} />
-      <textarea value={summary} onChange={(e) => setSummary(e.target.value)} rows={3} maxLength={1500} placeholder={t('globalAlerts.whatIsHappeningShortSummary')} aria-label={t('globalAlerts.summary')} className={cn(field, 'resize-none')} />
-      <textarea value={scriptures} onChange={(e) => setScriptures(e.target.value)} rows={2} placeholder={'Scriptures, one per line\nPsalm 91:1-2'} aria-label={t('globalAlerts.scriptures')} className={cn(field, 'resize-none')} />
-      <textarea value={points} onChange={(e) => setPoints(e.target.value)} rows={4} placeholder={'Prayer points, one per line\nProtection for families'} aria-label={t('globalAlerts.prayerPoints')} className={cn(field, 'resize-none')} />
+      <AutoGrowTextarea fullScreenTitle="What is happening" value={summary} onChange={(e) => setSummary(e.target.value)} minRows={3} maxLength={1500} placeholder={t('globalAlerts.whatIsHappeningShortSummary')} aria-label={t('globalAlerts.summary')} className={cn(field, 'resize-none')} />
+      <AutoGrowTextarea fullScreenTitle="Scriptures" value={scriptures} onChange={(e) => setScriptures(e.target.value)} minRows={2} placeholder={'Scriptures, one per line\nPsalm 91:1-2'} aria-label={t('globalAlerts.scriptures')} className={cn(field, 'resize-none')} />
+      <AutoGrowTextarea fullScreenTitle="Prayer points" value={points} onChange={(e) => setPoints(e.target.value)} minRows={4} placeholder={'Prayer points, one per line\nProtection for families'} aria-label={t('globalAlerts.prayerPoints')} className={cn(field, 'resize-none')} />
       {message && <p role="status" className={cn('text-sm rounded-xl p-3 border', message.kind === 'ok' ? 'text-acc-strong bg-acc-soft border-acc-edge' : 'text-danger bg-danger-soft border-danger-edge')}>{message.text}</p>}
       <button onClick={submit} disabled={busy || title.trim().length < 3 || (audience === 'private' && !groupId)} className="w-full py-3 bg-acc text-on-acc rounded-xl font-bold hover:bg-acc-hover disabled:opacity-60 flex items-center justify-center gap-2">
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : audience === 'public' ? <Send className="w-4 h-4" /> : <Siren className="w-4 h-4" />} {audience === 'public' ? t('ui.sendForApproval') : t('ui.postToMyGroup')}
