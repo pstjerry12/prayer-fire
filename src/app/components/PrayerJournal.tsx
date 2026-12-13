@@ -98,6 +98,7 @@ export default function PrayerJournal() {
           maxLength={MAX_TEXT}
           minRows={4}
           placeholder={t('prayerJournal.eGHealingForMy')}
+          fullScreenTitle="What are you praying for?"
           className="w-full rounded-xl border border-edge bg-card-2 px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-acc"
         />
         <button type="submit" disabled={!text.trim()} className="mt-2 w-full py-2.5 rounded-xl bg-acc text-on-acc font-bold text-sm disabled:opacity-50 flex items-center justify-center gap-2">

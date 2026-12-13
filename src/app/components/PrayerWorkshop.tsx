@@ -174,7 +174,7 @@ function FamilyPrayerSession() {
                               </div>
                               <div className="relative">
                                 <AutoGrowTextarea
-                                  placeholder={t('prayerWorkshop.prayerDetailsEGGod')}
+                                  placeholder={t('prayerWorkshop.prayerDetailsEGGod')} fullScreenTitle="Write your prayer"
                                   value={editDetails}
                                   onChange={(e) => setEditDetails(e.target.value)}
                                   minRows={4}
@@ -264,7 +264,7 @@ function SpecialPrayerForm() {
     <div className="space-y-3">
       <div className="relative">
         <AutoGrowTextarea
-          placeholder={t('prayerWorkshop.whatSOnYourHeart')}
+          placeholder={t('prayerWorkshop.whatSOnYourHeart')} fullScreenTitle="What is on your heart?"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           onFocus={() => setIsExpanded(true)}
@@ -277,7 +277,7 @@ function SpecialPrayerForm() {
         <div className="space-y-3">
           <div className="relative">
             <AutoGrowTextarea
-              placeholder={t('prayerWorkshop.additionalNotes')}
+              placeholder={t('prayerWorkshop.additionalNotes')} fullScreenTitle="Your prayer points"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               minRows={4}
@@ -383,7 +383,7 @@ function IntercessoryForm() {
         <p className="text-danger-strong text-[0.625rem] font-bold uppercase tracking-wider mb-2 flex items-center gap-1">
           <span className="w-4 h-4 rounded-full bg-danger text-white text-[0.5625rem] flex items-center justify-center">3</span> What are you praying for?
         </p>
-        <AutoGrowTextarea placeholder={t('prayerWorkshop.eGHealingSalvationBreakthrough')} value={details} onChange={(e) => setDetails(e.target.value)} minRows={4} className="w-full bg-card rounded-lg px-3 py-2 text-sm leading-relaxed text-ink placeholder-ink-faint border border-edge-strong focus:outline-none focus:ring-2 focus:ring-danger/40" />
+        <AutoGrowTextarea placeholder={t('prayerWorkshop.eGHealingSalvationBreakthrough')} fullScreenTitle="What are you praying for?" value={details} onChange={(e) => setDetails(e.target.value)} minRows={4} className="w-full bg-card rounded-lg px-3 py-2 text-sm leading-relaxed text-ink placeholder-ink-faint border border-edge-strong focus:outline-none focus:ring-2 focus:ring-danger/40" />
       </div>
       <button onClick={handleSubmit} disabled={!title.trim()} className="w-full py-3 bg-danger text-white rounded-xl text-sm font-bold hover:bg-danger transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
         <Heart className="w-4 h-4" /> {saving ? 'Saving…' : t('ui.addToIntercessoryPrayerList')}
@@ -496,7 +496,7 @@ function IntercessoryPrayerList({ search }: { search: string }) {
               <h4 className="text-ink font-bold text-base">[{prayer.category}] {prayer.title}</h4>
               <p className="text-danger text-xs">{t('ui.intercessoryPrayer')} <span className="text-acc-strong">{t('prayerWorkshop.read')}</span></p>
             </button>
-            {prayer.details && <p className="text-ink-soft text-sm leading-relaxed border-l-2 border-danger-edge pl-3 italic my-2">{prayer.details}</p>}
+            {prayer.details && <p className="text-ink-soft text-sm leading-relaxed whitespace-pre-line border-l-2 border-danger-edge pl-3 italic my-2">{prayer.details}</p>}
             <div className="flex items-center justify-between gap-2 mt-3">
               <button onClick={() => toggleAnswered(prayer.id)} className={cn('flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all', prayer.isAnswered ? 'bg-acc-soft-2 text-acc-strong' : 'bg-acc-soft text-acc-strong hover:bg-acc-soft-2')}>
                 <Check className="w-3 h-3" /> {prayer.isAnswered ? 'Answered ✓' : t('ui.markAnswered')}
