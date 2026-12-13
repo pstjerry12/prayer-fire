@@ -158,8 +158,8 @@ export default function VersePage() {
                   reader.reading ? 'bg-acc text-on-acc' : 'bg-card-2 text-ink-soft hover:bg-card-3'
                 )}
               >
-                {reader.reading ? <Square className="w-4 h-4 fill-current" /> : <Volume2 className="w-4 h-4" />}
-                {reader.reading ? 'Stop' : 'Read Aloud'}
+                {reader.starting ? <Loader2 className="w-4 h-4 animate-spin" /> : reader.reading ? <Square className="w-4 h-4 fill-current" /> : <Volume2 className="w-4 h-4" />}
+                {reader.starting ? 'Starting…' : reader.reading ? 'Stop' : 'Read Aloud'}
               </button>
               <button
                 onClick={handleCopy}
@@ -200,7 +200,7 @@ export default function VersePage() {
         )}
       </main>
       <Footer />
-      <ReadAloudBar state={reader.state} label={`Reading ${reference}`} onPause={reader.pause} onResume={reader.resume} onStop={reader.stop} />
+      <ReadAloudBar state={reader.state} label={`Reading ${reference}`} onPause={reader.pause} onResume={reader.resume} onStop={reader.stop} starting={reader.starting} />
     </>
   );
 }

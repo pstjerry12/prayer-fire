@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { BookOpen, Copy, Check, Volume2, MicOff } from 'lucide-react';
+import { BookOpen, Copy, Check, Volume2, MicOff, Loader2 } from 'lucide-react';
 import { cn } from '../utils/cn';
 import { SCRIPTURE_CARDS } from '@/app/data/bibleVerses';
-import { speakText, stopSpeech } from '@/lib/readAloud';
+import { readItems, stopSpeech } from '@/lib/readAloud';
+import { useStartingVoice } from '@/lib/useStartingVoice';
 import { useI18n } from '@/app/i18n';
 
 const LANGS = [
@@ -20,6 +21,7 @@ export default function ScriptureVault() {
   const [lang, setLang] = useState('en');
   const [copied, setCopied] = useState<string | null>(null);
   const [speaking, setSpeaking] = useState<string | null>(null);
+  const voiceStart = useStartingVoice();
 
   const filtered = SCRIPTURE_CARDS.filter((c) => c.language === lang);
 
@@ -32,12 +34,18 @@ export default function ScriptureVault() {
   const handleSpeak = (id: string, text: string) => {
     if (speaking === id) {
       stopSpeech();
+      voiceStart.done();
       setSpeaking(null);
     } else {
       setSpeaking(id);
-      speakText(text, {
+      voiceStart.begin();
+      readItems([{ id: 0, text }], {
         lang,
-        onEnd: () => setSpeaking((current) => (current === id ? null : current)),
+        onItemStart: () => voiceStart.done(),
+        onEnd: () => {
+          voiceStart.done();
+          setSpeaking((current) => (current === id ? null : current));
+        },
       });
     }
   };
@@ -69,7 +77,7 @@ export default function ScriptureVault() {
                   {copied === card.id ? <Check className="w-3 h-3 text-acc-strong" /> : <Copy className="w-3 h-3" />} {copied === card.id ? 'Copied' : 'Copy'}
                 </button>
                 <button onClick={() => handleSpeak(card.id, card.text)} className={cn('flex items-center gap-1 text-xs transition-colors', speaking === card.id ? 'text-acc-strong' : 'text-ink-muted hover:text-ink')}>
-                  {speaking === card.id ? <MicOff className="w-3 h-3" /> : <Volume2 className="w-3 h-3" />} {speaking === card.id ? 'Stop' : 'Listen'}
+                  {speaking === card.id && voiceStart.starting ? <Loader2 className="w-3 h-3 animate-spin" /> : speaking === card.id ? <MicOff className="w-3 h-3" /> : <Volume2 className="w-3 h-3" />} {speaking === card.id && voiceStart.starting ? 'Starting…' : speaking === card.id ? 'Stop' : 'Listen'}
                 </button>
               </div>
             </div>

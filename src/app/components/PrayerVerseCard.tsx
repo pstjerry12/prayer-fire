@@ -49,7 +49,7 @@ export default function PrayerVerseCard({ verse }: { verse: BibleVerse }) {
         <p className="text-ink-soft text-sm leading-relaxed">&ldquo;{verse.text}&rdquo;</p>
       </LongPressable>
 
-      <ReadAloudBar state={reader.state} label={`Reading ${verse.reference}`} onPause={reader.pause} onResume={reader.resume} onStop={reader.stop} />
+      <ReadAloudBar state={reader.state} label={`Reading ${verse.reference}`} onPause={reader.pause} onResume={reader.resume} onStop={reader.stop} starting={reader.starting} />
 
       {menuOpen && (
         <VerseActionSheet

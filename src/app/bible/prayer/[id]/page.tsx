@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Bookmark as BookmarkIcon, Check, ChevronLeft, ChevronRight, Copy, Square, Volume2 } from 'lucide-react';
+import { Bookmark as BookmarkIcon, Check, ChevronLeft, ChevronRight, Copy, Square, Volume2, Loader2 } from 'lucide-react';
 import { cn } from '@/app/utils/cn';
 import Navbar from '@/app/components/Navbar';
 import Footer from '@/app/components/Footer';
@@ -103,8 +103,8 @@ export default function PrayerVersePage() {
                   reader.reading ? 'bg-acc text-on-acc' : 'bg-card-2 text-ink-soft hover:bg-card-3'
                 )}
               >
-                {reader.reading ? <Square className="w-4 h-4 fill-current" /> : <Volume2 className="w-4 h-4" />}
-                {reader.reading ? 'Stop' : 'Read Aloud'}
+                {reader.starting ? <Loader2 className="w-4 h-4 animate-spin" /> : reader.reading ? <Square className="w-4 h-4 fill-current" /> : <Volume2 className="w-4 h-4" />}
+                {reader.starting ? 'Starting…' : reader.reading ? 'Stop' : 'Read Aloud'}
               </button>
               <button onClick={handleCopy} className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-card-2 text-ink-soft text-sm font-bold hover:bg-card-3">
                 {copied ? <Check className="w-4 h-4 text-acc-strong" /> : <Copy className="w-4 h-4" />}
@@ -144,7 +144,7 @@ export default function PrayerVersePage() {
       </main>
       <Footer />
 
-      <ReadAloudBar state={reader.state} label={verse ? `Reading ${verse.reference}` : 'Reading'} onPause={reader.pause} onResume={reader.resume} onStop={reader.stop} />
+      <ReadAloudBar state={reader.state} label={verse ? `Reading ${verse.reference}` : 'Reading'} onPause={reader.pause} onResume={reader.resume} onStop={reader.stop} starting={reader.starting} />
 
       {menuOpen && verse && (
         <VerseActionSheet
