@@ -14,6 +14,7 @@ import { playChime, useSpeechToText } from '@/lib/clientUtils';
 import { createIntercessoryPrayer } from '@/lib/intercessoryPrayersClient';
 import PrayerReader, { type ReaderItem } from './PrayerReader';
 import { useI18n } from '@/app/i18n';
+import AutoGrowTextarea from './AutoGrowTextarea';
 
 const CATEGORY_ICONS: Record<string, ReactElement> = {
   'Family': <Users className="w-4 h-4" />,
@@ -172,11 +173,12 @@ function FamilyPrayerSession() {
                                 <SpeechToTextButton isListening={editNameSpeech.isListening} onStart={editNameSpeech.startListening} onStop={editNameSpeech.stopListening} error={editNameSpeech.error} />
                               </div>
                               <div className="relative">
-                                <textarea
+                                <AutoGrowTextarea
                                   placeholder={t('prayerWorkshop.prayerDetailsEGGod')}
                                   value={editDetails}
                                   onChange={(e) => setEditDetails(e.target.value)}
-                                  className="w-full bg-card border border-edge-strong rounded-lg px-3 pr-10 py-2 text-sm text-ink placeholder-ink-faint resize-none h-16 focus:outline-none focus:ring-2 focus:ring-acc-hover/40"
+                                  minRows={4}
+                                  className="w-full bg-card border border-edge-strong rounded-lg px-3 pr-10 py-2 text-sm leading-relaxed text-ink placeholder-ink-faint focus:outline-none focus:ring-2 focus:ring-acc-hover/40"
                                 />
                                 <SpeechToTextButton isListening={editDetailsSpeech.isListening} onStart={editDetailsSpeech.startListening} onStop={editDetailsSpeech.stopListening} error={editDetailsSpeech.error} />
                               </div>
@@ -194,7 +196,7 @@ function FamilyPrayerSession() {
                                 <p className="text-acc-strong text-xs">{cat.name}</p>
                               </div>
                               {entry.details && (
-                                <p className="text-ink-soft text-sm leading-relaxed border-l-2 border-acc-edge pl-3 italic my-2">{entry.details}</p>
+                                <p className="text-ink-soft text-sm leading-relaxed whitespace-pre-line border-l-2 border-acc-edge pl-3 italic my-2">{entry.details}</p>
                               )}
                               <div className="flex items-center justify-between gap-2 mt-3">
                                 <button
@@ -260,26 +262,26 @@ function SpecialPrayerForm() {
 
   return (
     <div className="space-y-3">
-      <button onClick={() => setIsExpanded(!isExpanded)} className="w-full text-left">
-        <div className="relative">
-          <input
-            type="text"
-            placeholder={t('prayerWorkshop.whatSOnYourHeart')}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className="w-full bg-card border border-edge-strong rounded-xl px-4 pr-10 py-3 text-sm text-ink placeholder-ink-faint focus:outline-none focus:ring-2 focus:ring-acc-hover/40"
-          />
-          <SpeechToTextButton isListening={titleSpeech.isListening} onStart={titleSpeech.startListening} onStop={titleSpeech.stopListening} error={titleSpeech.error} />
-        </div>
-      </button>
+      <div className="relative">
+        <AutoGrowTextarea
+          placeholder={t('prayerWorkshop.whatSOnYourHeart')}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          onFocus={() => setIsExpanded(true)}
+          minRows={2}
+          className="w-full bg-card border border-edge-strong rounded-xl px-4 pr-10 py-3 text-sm leading-relaxed text-ink placeholder-ink-faint focus:outline-none focus:ring-2 focus:ring-acc-hover/40"
+        />
+        <SpeechToTextButton isListening={titleSpeech.isListening} onStart={titleSpeech.startListening} onStop={titleSpeech.stopListening} error={titleSpeech.error} />
+      </div>
       {isExpanded && (
         <div className="space-y-3">
           <div className="relative">
-            <textarea
+            <AutoGrowTextarea
               placeholder={t('prayerWorkshop.additionalNotes')}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full bg-card border border-edge-strong rounded-xl px-4 pr-10 py-2 text-sm text-ink placeholder-ink-faint resize-none h-20"
+              minRows={4}
+              className="w-full bg-card border border-edge-strong rounded-xl px-4 pr-10 py-2 text-sm leading-relaxed text-ink placeholder-ink-faint"
             />
             <SpeechToTextButton isListening={notesSpeech.isListening} onStart={notesSpeech.startListening} onStop={notesSpeech.stopListening} error={notesSpeech.error} />
           </div>
@@ -311,7 +313,7 @@ function SpecialPrayerForm() {
               <div className={cn('rounded-xl p-4 border-l-4', urgency === 'high' ? 'bg-card border-l-danger border border-edge' : 'bg-card border-l-acc border border-edge')}>
                 <h4 className="text-ink font-bold text-base">[{category}] {title}</h4>
                 <p className="text-ink-muted text-xs flex items-center gap-1">{urgency === 'high' && '🔥 High Priority · '}Special Prayer{isPrivate && <Lock className="w-3 h-3" />}</p>
-                {notes.trim() && <p className="text-ink-soft text-sm leading-relaxed border-l-2 border-acc-edge pl-3 italic my-2">{notes}</p>}
+                {notes.trim() && <p className="text-ink-soft text-sm leading-relaxed whitespace-pre-line border-l-2 border-acc-edge pl-3 italic my-2">{notes}</p>}
                 {scripture.trim() && <p className="text-acc-strong text-xs mt-2 italic">📖 {scripture}</p>}
               </div>
             </div>
@@ -381,7 +383,7 @@ function IntercessoryForm() {
         <p className="text-danger-strong text-[0.625rem] font-bold uppercase tracking-wider mb-2 flex items-center gap-1">
           <span className="w-4 h-4 rounded-full bg-danger text-white text-[0.5625rem] flex items-center justify-center">3</span> What are you praying for?
         </p>
-        <textarea placeholder={t('prayerWorkshop.eGHealingSalvationBreakthrough')} value={details} onChange={(e) => setDetails(e.target.value)} rows={3} className="w-full bg-card rounded-lg px-3 py-2 text-sm text-ink placeholder-ink-faint border border-edge-strong resize-none focus:outline-none focus:ring-2 focus:ring-danger/40" />
+        <AutoGrowTextarea placeholder={t('prayerWorkshop.eGHealingSalvationBreakthrough')} value={details} onChange={(e) => setDetails(e.target.value)} minRows={4} className="w-full bg-card rounded-lg px-3 py-2 text-sm leading-relaxed text-ink placeholder-ink-faint border border-edge-strong focus:outline-none focus:ring-2 focus:ring-danger/40" />
       </div>
       <button onClick={handleSubmit} disabled={!title.trim()} className="w-full py-3 bg-danger text-white rounded-xl text-sm font-bold hover:bg-danger transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
         <Heart className="w-4 h-4" /> {saving ? 'Saving…' : t('ui.addToIntercessoryPrayerList')}
@@ -441,7 +443,7 @@ function PrayerList({ filter, search }: { filter: 'active' | 'answered'; search:
               <h4 className="text-ink font-bold text-base">[{prayer.category}] {prayer.title}</h4>
               <p className="text-ink-muted text-xs flex items-center gap-1">{prayer.urgency === 'high' && '🔥 High Priority · '}Special Prayer{prayer.isPrivate && <Lock className="w-3 h-3" />} <span className="text-acc-strong">{t('prayerWorkshop.read')}</span></p>
             </button>
-            {prayer.notes && <p className="text-ink-soft text-sm leading-relaxed border-l-2 border-acc-edge pl-3 italic my-2">{prayer.notes}</p>}
+            {prayer.notes && <p className="text-ink-soft text-sm leading-relaxed whitespace-pre-line border-l-2 border-acc-edge pl-3 italic my-2">{prayer.notes}</p>}
             {prayer.scripture && <p className="text-acc-strong text-xs mt-2 italic">📖 {prayer.scripture}</p>}
             <div className="flex items-center justify-between gap-2 mt-3">
               <button onClick={() => toggleAnswered(prayer.id)} className={cn('flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all', prayer.isAnswered ? 'bg-acc-soft-2 text-acc-strong' : 'bg-acc-soft text-acc-strong hover:bg-acc-soft-2')}>

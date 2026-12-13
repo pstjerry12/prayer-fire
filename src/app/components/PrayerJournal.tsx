@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import AutoGrowTextarea from './AutoGrowTextarea';
 import { BookHeart, Check, CheckCircle2, Image as ImageIcon, Megaphone, MessageCircle, Plus, Trash2, Undo2 } from 'lucide-react';
 import {
   JOURNAL_KEY, MAX_TEXT, addEntry, answered, journalStats, parseJournal, removeEntry, serializeJournal, setAnswered,
@@ -90,12 +91,12 @@ export default function PrayerJournal() {
         }}
       >
         <label htmlFor="journal-text" className="block text-xs font-semibold text-ink-muted mb-1.5">{t('prayerJournal.whatAreYouPrayingFor')}</label>
-        <textarea
+        <AutoGrowTextarea
           id="journal-text"
           value={text}
           onChange={(e) => setText(e.target.value)}
           maxLength={MAX_TEXT}
-          rows={3}
+          minRows={4}
           placeholder={t('prayerJournal.eGHealingForMy')}
           className="w-full rounded-xl border border-edge bg-card-2 px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-acc"
         />
@@ -163,12 +164,12 @@ export default function PrayerJournal() {
             {!e.answeredAt && answering === e.id && (
               <div className="mt-3 space-y-2">
                 <label htmlFor={`note-${e.id}`} className="block text-xs font-semibold text-ink-muted">{t('prayerJournal.whatDidGodDoOptional')}</label>
-                <textarea
+                <AutoGrowTextarea
                   id={`note-${e.id}`}
                   value={note}
                   onChange={(ev) => setNote(ev.target.value)}
                   maxLength={MAX_TEXT}
-                  rows={2}
+                  minRows={3}
                   className="w-full rounded-xl border border-edge bg-card-2 px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-acc"
                 />
                 <div className="flex gap-2">
