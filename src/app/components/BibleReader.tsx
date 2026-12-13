@@ -41,6 +41,7 @@ import LongPressable from './LongPressable';
 import VerseActionSheet from './VerseActionSheet';
 import SermonStartModal from './SermonStartModal';
 import ReadAloudBar from './ReadAloudBar';
+import { useStartingVoice } from '@/lib/useStartingVoice';
 import PremiumVoicePicker from './PremiumVoicePicker';
 import { getPremiumVoice, playPremiumChapter } from '@/lib/premiumVoice';
 import BibleSearchBar from './BibleSearchBar';
@@ -118,6 +119,7 @@ export default function BibleReader() {
   const [readingVerse, setReadingVerse] = useState<number | null>(null);
   const [speechProblem, setSpeechProblem] = useState<string | null>(null);
   const controllerRef = useRef<ReadController | null>(null);
+  const voiceStart = useStartingVoice();
   // A premium Bible voice (subscribers) reads whole chapters; null = the phone's own voice (free)
   const [premiumVoice, setPremiumVoiceState] = useState<string | null>(null);
   useEffect(() => {
@@ -198,7 +200,8 @@ export default function BibleReader() {
     stopSpeech();
     setReaderState('idle');
     setReadingVerse(null);
-  }, []);
+    voiceStart.done();
+  }, [voiceStart]);
 
   const loadChapter = useCallback(async (osis: string, ch: number, translation: TranslationId) => {
     setLoading(true);
@@ -331,11 +334,14 @@ export default function BibleReader() {
     if (premiumVoice && (!numbers || numbers.length === 0)) {
       setSpeechProblem(null);
       setReadingVerse(null);
+      voiceStart.begin();
       controllerRef.current = playPremiumChapter(
         { voice: premiumVoice, translation: translationId, book: currentBook.osis, chapter },
         {
           onStateChange: setReaderState,
+          onSound: voiceStart.done,
           onEnd: (reason, detail) => {
+            voiceStart.done();
             controllerRef.current = null;
             if (reason === 'error') setSpeechProblem(detail || 'the premium voice is not available right now');
           },
@@ -348,9 +354,11 @@ export default function BibleReader() {
     if (!numbers || numbers.length === 0) items.unshift({ id: 0, text: `${bookLabel(book)} ${CHAPTER_WORD[translationMeta.language]} ${chapter}.` });
 
     setSpeechProblem(null);
+    voiceStart.begin();
     controllerRef.current = readItems(items, {
       lang: translationMeta.language,
       onItemStart: (_i, item) => {
+        voiceStart.done();
         const n = typeof item.id === 'number' ? item.id : 0;
         setReadingVerse(n > 0 ? n : null);
         if (n > 0) {
@@ -360,6 +368,7 @@ export default function BibleReader() {
       },
       onStateChange: setReaderState,
       onEnd: (reason, detail) => {
+        voiceStart.done();
         setReadingVerse(null);
         controllerRef.current = null;
         if (reason === 'unsupported' || reason === 'error') setSpeechProblem(detail || 'no voice available');
@@ -745,6 +754,7 @@ export default function BibleReader() {
         onPause={() => controllerRef.current?.pause()}
         onResume={() => controllerRef.current?.resume()}
         onStop={stopReading}
+        starting={voiceStart.starting}
       />
 
       {/* Long-press menu */}

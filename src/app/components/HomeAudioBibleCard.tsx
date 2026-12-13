@@ -1,13 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pause, Play, Square } from 'lucide-react';
+import { Loader2, Pause, Play, Square } from 'lucide-react';
 import { BIBLE_BOOKS } from '@/app/data/bibleBooks';
 import { loadChapter as loadChapterData, type BibleVerse } from '@/lib/bible/loadTranslation';
 import { getSelectedTranslation, getTranslationMeta, CHAPTER_WORD } from '@/lib/bible/translations';
 import { useI18n } from '@/app/i18n';
 import { FIRST_PLACE, getLastPlace, nextChapter, saveLastPlace, type LastPlace } from '@/lib/bibleLastPlace';
 import { readItems, type ReadController, type ReaderState } from '@/lib/readAloud';
+import { useStartingVoice } from '@/lib/useStartingVoice';
 
 /**
  * Home screen: the "Audio Bible" tile. One tap starts reading aloud straight away, from where the person stopped
@@ -22,6 +23,7 @@ export default function HomeAudioBibleCard() {
   const [nowVerse, setNowVerse] = useState<number | null>(null);
   const [problem, setProblem] = useState(false);
   const controller = useRef<ReadController | null>(null);
+  const voiceStart = useStartingVoice();
   // The chapter text for the saved place, loaded ahead of time so the first tap can start speaking at once.
   const loaded = useRef<{ key: string; verses: BibleVerse[] } | null>(null);
 
@@ -50,10 +52,12 @@ export default function HomeAudioBibleCard() {
 
   async function play() {
     setProblem(false);
+    voiceStart.begin();
     const start = place ?? FIRST_PLACE;
     let verses = loaded.current?.key === `${start.book}|${start.chapter}` ? loaded.current.verses : null;
     if (!verses) verses = await loadChapter(start).catch(() => null);
     if (!verses || verses.length === 0) {
+      voiceStart.done();
       setProblem(true);
       return;
     }
@@ -66,12 +70,14 @@ export default function HomeAudioBibleCard() {
     controller.current = readItems(items, {
       lang: bibleLang,
       onItemStart: (_i, item) => {
+        voiceStart.done();
         const n = typeof item.id === 'number' ? item.id : 0;
         setNowVerse(n > 0 ? n : null);
         if (n > 0) saveLastPlace({ book: start.book, chapter: start.chapter, verse: n });
       },
       onStateChange: setState,
       onEnd: (reason) => {
+        voiceStart.done();
         setNowVerse(null);
         controller.current = null;
         if (reason === 'done') {
@@ -89,8 +95,11 @@ export default function HomeAudioBibleCard() {
   }
 
   const reading = state !== 'idle';
-  const title = reading ? (state === 'playing' ? 'Pause' : 'Resume') : t('home.audioBible');
-  const detail = reading
+  const starting = voiceStart.starting && state !== 'paused';
+  const title = starting ? 'Starting…' : reading ? (state === 'playing' ? 'Pause' : 'Resume') : t('home.audioBible');
+  const detail = starting
+    ? 'Getting the voice ready'
+    : reading
     ? `${where(current)}${nowVerse ? `:${nowVerse}` : ''}`
     : place
       ? where(current)
@@ -109,7 +118,7 @@ export default function HomeAudioBibleCard() {
           className="flex h-full min-h-[3.75rem] w-full items-center gap-3 rounded-2xl bg-card border border-edge p-3 text-left active:scale-[0.98] transition-transform"
         >
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-acc text-on-acc">
-            {state === 'playing' ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current ml-0.5" />}
+            {starting ? <Loader2 className="w-5 h-5 animate-spin" /> : state === 'playing' ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current ml-0.5" />}
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-[0.9375rem] font-bold leading-tight text-heading">{title}</span>

@@ -104,7 +104,12 @@ export async function downloadChapter(r: ChapterRef, signal?: AbortSignal): Prom
 /** Plays one chapter in a premium voice with the same pause / resume / stop controls as the phone voice. */
 export function playPremiumChapter(
   r: ChapterRef,
-  cb: { onStateChange: (s: ReaderState) => void; onEnd: (reason: 'done' | 'stopped' | 'error', detail?: string) => void }
+  cb: {
+    onStateChange: (s: ReaderState) => void;
+    onEnd: (reason: 'done' | 'stopped' | 'error', detail?: string) => void;
+    /** The audio has actually started (it is silent while the chapter downloads). */
+    onSound?: () => void;
+  }
 ): ReadController {
   const audio = new Audio();
   const abort = new AbortController();
@@ -126,6 +131,7 @@ export function playPremiumChapter(
   audio.onended = () => finish('done');
   audio.onerror = () => finish('error', 'the audio could not be played');
   audio.onplay = () => cb.onStateChange('playing');
+  audio.onplaying = () => cb.onSound?.();
   audio.onpause = () => {
     if (!finished && !audio.ended) cb.onStateChange('paused');
   };
