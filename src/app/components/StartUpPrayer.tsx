@@ -301,7 +301,7 @@ export default function StartUpPrayer() {
       )}
 
       {currentStep?.isSpecialPrayer && (
-        <div className="mb-5 space-y-2 max-h-80 overflow-y-auto">
+        <div className="mb-5 space-y-2 max-h-[60vh] overflow-y-auto">
           {prayers.length === 0 ? (
             <div className="bg-card-2 rounded-xl p-3 border border-edge text-center">
               <Sparkles className="w-6 h-6 text-ink-ghost mx-auto mb-1" />
@@ -317,7 +317,7 @@ export default function StartUpPrayer() {
               >
                 <p className="text-[0.625rem] font-semibold uppercase tracking-wider mb-1 text-ink-muted">🙏 {prayer.category} · Special Prayer</p>
                 <h4 className="text-ink font-bold text-sm">{prayer.title}</h4>
-                {prayer.notes && <p className="text-ink-muted text-xs mt-1 italic line-clamp-2">{prayer.notes}</p>}
+                {prayer.notes && <p className="text-ink-muted text-sm mt-1 italic leading-relaxed whitespace-pre-line">{prayer.notes}</p>}
                 {prayer.scripture && <p className="text-acc-strong text-xs mt-1 italic">📖 {prayer.scripture}</p>}
               </button>
             ))
@@ -339,7 +339,7 @@ export default function StartUpPrayer() {
             <p className="text-ink-faint text-[0.625rem] text-center">{t('startUpPrayer.signInToHaveYour')}</p>
           )}
 
-          <div className="max-h-48 overflow-y-auto space-y-2">
+          <div className="max-h-[60vh] overflow-y-auto space-y-2">
             {loadingIntercessory ? (
               <div className="bg-card-2 rounded-xl p-3 border border-edge text-center flex items-center justify-center gap-2">
                 <Loader2 className="w-4 h-4 text-ink-faint animate-spin" />
@@ -356,7 +356,7 @@ export default function StartUpPrayer() {
                 >
                   <p className="text-[0.625rem] font-semibold uppercase tracking-wider mb-1 text-danger">🙏 {prayer.category} · Intercessory Prayer</p>
                   <h4 className="text-ink font-bold text-sm">{prayer.title}</h4>
-                  {prayer.details && <p className="text-ink-muted text-xs mt-1 italic line-clamp-2">{prayer.details}</p>}
+                  {prayer.details && <p className="text-ink-muted text-sm mt-1 italic leading-relaxed whitespace-pre-line">{prayer.details}</p>}
                 </button>
               ))
             )}
@@ -446,7 +446,7 @@ function FamilyPrayersList() {
 
   return (
     <>
-      <div className="mb-5 space-y-2 max-h-80 overflow-y-auto">
+      <div className="mb-5 space-y-2 max-h-[60vh] overflow-y-auto">
         {familyPrayers.map((prayer, idx) => (
           <button
             key={prayer.id}
@@ -462,7 +462,7 @@ function FamilyPrayersList() {
               👨‍👩‍👧‍👦 {prayer.category} · {prayer.subCategory}
             </p>
             <h4 className="text-ink font-bold text-sm">{prayer.title}</h4>
-            {prayer.details && <p className="text-ink-muted text-xs mt-1 italic line-clamp-2">{prayer.details}</p>}
+            {prayer.details && <p className="text-ink-muted text-sm mt-1 italic leading-relaxed whitespace-pre-line">{prayer.details}</p>}
           </button>
         ))}
       </div>

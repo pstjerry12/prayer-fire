@@ -58,7 +58,7 @@ export default function PrayerReader({ items, initialIndex, onClose }: Props) {
           </h2>
 
           {current.details && (
-            <p className="text-2xl text-ink-soft leading-relaxed italic">
+            <p className="text-2xl text-ink-soft leading-relaxed italic whitespace-pre-line">
               &ldquo;{current.details}&rdquo;
             </p>
           )}
