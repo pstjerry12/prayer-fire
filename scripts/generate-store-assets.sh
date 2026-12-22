@@ -3,7 +3,7 @@
 # Prayer Fire — Google Play Store listing assets
 #
 # Play Console will not let you publish without these, so generate them from
-# the same brand source (public/logo.png) as the app icons:
+# the same brand source (branding/prayer-fire-logo-source.jpg) as the app icons:
 #
 #   • store-assets/app-icon-512.png            512×512   32-bit PNG, full bleed
 #   • store-assets/feature-graphic-1024x500.png 1024×500 required for the listing
@@ -13,7 +13,6 @@
 # ─────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SRC="$ROOT/public/logo.png"
 OUT="$ROOT/store-assets"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
@@ -26,33 +25,11 @@ REG='DejaVu-Sans'
 BG_IN='#4A1010'; BG_OUT='#120404'
 CORAL='#F0B49B'
 
-# Transparent flame, exactly like the Android asset generator.
-convert "$SRC" -resize 1024x1024 -fuzz 14% -fill none \
-  -draw 'color 1,1 floodfill' -draw 'color 1022,1 floodfill' \
-  -draw 'color 1,1022 floodfill' -draw 'color 1022,1022 floodfill' \
-  -background none -trim +repage "$TMP/cut.png"
-side=$(identify -format '%[fx:max(w,h)]' "$TMP/cut.png" | cut -d. -f1)
-convert "$TMP/cut.png" -gravity center -background none -extent "${side}x${side}" "$TMP/flame.png"
+echo "Generating Play Store listing assets"
 
-echo "🔥 Generating Play Store listing assets"
-
-# ── 1. App icon (512×512, full bleed — Play applies its own corner mask) ────
-convert -size 512x512 "xc:#2A0A0A" \
-  \( "$TMP/flame.png" -resize 344x344 \) \
-  -gravity center -composite "$OUT/app-icon-512.png"
-echo "   ✓ app-icon-512.png"
-
-# ── 2. Feature graphic (1024×500) ────────────────────────────────────────────
-convert -size 1024x500 "radial-gradient:${BG_IN}-${BG_OUT}" \
-  \( "$TMP/flame.png" -resize 300x300 \) -geometry +78+100 -composite \
-  -font "$BOLD" -pointsize 58 -fill '#FFFFFF' \
-  -annotate +430+228 'PRAYER FIRE' \
-  -font "$REG" -pointsize 27 -fill "$CORAL" \
-  -annotate +430+296 'Pray 3x a day — a cure for prayerlessness' \
-  -font "$REG" -pointsize 22 -fill '#B98A8A' \
-  -annotate +430+348 'Alarms · Bible · Prayer groups · Fasting' \
-  "$OUT/feature-graphic-1024x500.png"
-echo "   ✓ feature-graphic-1024x500.png"
+# ── 1-2. App icon (512×512) and feature graphic (1024×500) ───────────────────
+# Made from branding/prayer-fire-logo-source.jpg (the praying-hands logo).
+python3 "$ROOT/scripts/generate-brand-assets.py"
 
 # ── 3. Screenshot template (1080×1920) ───────────────────────────────────────
 convert -size 1080x1920 "radial-gradient:${BG_IN}-${BG_OUT}" \

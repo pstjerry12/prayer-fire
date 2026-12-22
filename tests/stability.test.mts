@@ -70,7 +70,7 @@ ok(read('src/lib/bible/offline.ts').includes("export const BIBLE_CACHE = 'pfm-bi
 ok(read('src/lib/bible/loadTranslation.ts').includes('readSavedBook(id, osis)'), 'Bible reads the saved copy first');
 ok(read('src/app/AppShell.tsx').includes('<BibleOfflineSync />'), 'the chosen Bible is saved in the background');
 ok(answered(`${site}/startup`, { mode: 'navigate' }), 'sw handles page loads (offline fallback)');
-ok(read('public/sw.js').includes("'pfm-cache-v3'"), 'old poisoned cache is cleared by the new cache name');
+ok(Number(/'pfm-cache-v(\d+)'/.exec(read('public/sw.js'))?.[1] ?? 0) >= 3, 'old poisoned cache is cleared by the new cache name (v3 or later)');
 
 // 7. Release build is shrunk/obfuscated by R8 (Play "DEX code optimisation"), without breaking what is found by name.
 const appGradle = read('android/app/build.gradle');

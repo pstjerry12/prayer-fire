@@ -32,6 +32,7 @@ export const metadata: Metadata = {
     "Pray 3 Times a Day — A Cure for Prayerlessness. Build a powerful daily prayer habit with guided sessions, a fasting tracker, multi-language scripture, and a global prayer community.",
   icons: {
     icon: "/logo-sm.png",
+    apple: "/app-icon-512.png",
   },
   manifest: "/manifest.webmanifest",
   appleWebApp: {

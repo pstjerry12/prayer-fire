@@ -45,11 +45,13 @@ android/
 
 ## Changing the branding
 
-Everything in `res/` is generated from one file — `public/logo.png`. Edit that,
+Every logo file (Android `res/`, the website's `public/logo*.png` and the Play
+Store icon and feature graphic) is generated from one picture —
+`branding/prayer-fire-logo-source.jpg` (the praying-hands logo). Replace that,
 then:
 
 ```bash
-bash scripts/generate-android-assets.sh      # launcher, splash, notification glyph, beep
+bash scripts/generate-android-assets.sh      # launcher icons, notification glyph, beep
 bash scripts/generate-store-assets.sh        # Play Store icon + feature graphic
 ```
 
