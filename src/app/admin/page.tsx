@@ -14,7 +14,6 @@ import AdminDailyActivity from '@/app/components/AdminDailyActivity';
 import AdminPricing from '@/app/components/AdminPricing';
 import AdminPlans from '@/app/components/AdminPlans';
 import AdminBibleVoices from '@/app/components/AdminBibleVoices';
-import AdminAds from '@/app/components/AdminAds';
 import AdminVideos from '@/app/components/AdminVideos';
 import AdminAlerts from '@/app/components/AdminAlerts';
 import AdminGroupApplications from '@/app/components/AdminGroupApplications';
@@ -564,7 +563,6 @@ export default function AdminPage() {
           <div className="space-y-6">
             <AdminPlans />
             <AdminBibleVoices />
-            <AdminAds />
             <AdminPricing />
           </div>
         )}

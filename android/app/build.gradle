@@ -42,8 +42,6 @@ android {
         versionCode rootProject.ext.appVersionCode
         versionName rootProject.ext.appVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        // AdMob: the real app id is written straight into AndroidManifest.xml (release builds). Debug builds replace it with Google's
-        // sample id from android/app/src/debug/AndroidManifest.xml, so development never touches real ads.
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61

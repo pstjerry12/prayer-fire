@@ -7,7 +7,7 @@ export interface LegalSection {
 }
 
 /** Shown on every legal page. Change it here whenever the text below changes (do not use today's date: it must stay fixed). */
-export const LEGAL_UPDATED = '5 December 2026';
+export const LEGAL_UPDATED = '22 December 2026';
 export const CONTACT_EMAIL = 'prayerfiremovemnt@gmail.com';
 /** The company that owns and runs Prayer Fire (the Google Play developer since the November 2026 account transfer). */
 export const OPERATOR = 'Nexus Digital Collective Ltd';
@@ -28,7 +28,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
   },
   {
     title: '4. Plans: Free, Partner and Leader',
-    body: 'Most of Prayer Fire is free. Prayer Fire Partner and Prayer Fire Leader are optional paid subscriptions that add features, such as no ads, premium Bible voices and, for Leaders, opening and managing prayer groups. The features of each plan are shown on the Plans page and may change over time; we will not remove a feature you have paid for during a period you have already paid for.',
+    body: 'Most of Prayer Fire is free. Prayer Fire Partner and Prayer Fire Leader are optional paid subscriptions that add features, such as premium Bible voices and, for Leaders, opening and managing prayer groups. The features of each plan are shown on the Plans page and may change over time; we will not remove a feature you have paid for during a period you have already paid for.',
   },
   {
     title: '5. Subscriptions and billing (Android app)',
@@ -50,11 +50,11 @@ export const TERMS_SECTIONS: LegalSection[] = [
   },
   {
     title: '8. Acceptable Use',
-    body: 'You agree not to misuse the Service, including: posting unlawful, harassing, hateful, defamatory, sexually explicit or obscene content; threatening or targeting others; sharing other people’s private information; attempting to access other users’ accounts or data; scraping or copying the Service; using it to spam, sell, or promote unrelated products; or placing or clicking ads in a way intended to inflate ad activity.',
+    body: 'You agree not to misuse the Service, including: posting unlawful, harassing, hateful, defamatory, sexually explicit or obscene content; threatening or targeting others; sharing other people’s private information; attempting to access other users’ accounts or data; scraping or copying the Service; using it to spam, sell, or promote unrelated products;.',
   },
   {
     title: '9. Advertising',
-    body: 'Free accounts in the Android app may see one small banner advertisement on the Home screen, provided by Google AdMob. There are no ads on prayer, Bible, read-aloud, alarm or group screens, and no ads for Partner and Leader subscribers. In some regions you will be asked for your choice about personalised ads, which you can change later in Settings.',
+    body: 'Prayer Fire shows no advertisements. It is kept free by optional subscriptions and by people who choose to support it.',
   },
   {
     title: '10. Intellectual Property',
@@ -102,7 +102,6 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       'Subscriptions: your plan, its status and renewal date. Payments are made through Google Play; we receive purchase status through RevenueCat, using your account ID. We never see your card details.',
       'Feedback: the message you send and any details you choose to add, with your app version and device type.',
       'Donations: if you give voluntarily, payment is processed by our payment provider (Flutterwave). We do not store your card details.',
-      'Advertising (Android app, free accounts only): Google AdMob may collect your device advertising ID, device and app information, approximate location from your IP address and how you interact with an ad. In the EEA, UK and some other regions we ask for your consent first, and you can change it in Settings under "Ad privacy choices". Partner and Leader subscribers see no ads.',
       'Videos: when you play a Prayer Fire video, it is shown through YouTube’s privacy-enhanced player, so Google/YouTube may receive information as described in their policy.',
       'Device permissions: notifications and alarms (to ring at your prayer times), and, if you choose, the phone’s text-to-speech. Alarm times are stored on your device.',
     ],
@@ -113,7 +112,6 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       'To create and secure your account and run the app (performance of our agreement with you).',
       'To provide features you ask for: reminders, groups, backup, alerts, audio (performance of our agreement, and your consent where you choose to publish or enable something).',
       'To process subscriptions and donations (performance of our agreement).',
-      'To show ads to free accounts and to ask for your consent where the law requires it (consent, and our legitimate interest in funding the free app).',
       'To keep the community safe: review reports, moderate content, prevent abuse (legitimate interest and legal obligation).',
       'To understand and improve the app (legitimate interest).',
       'We do not sell your personal information, and we do not use your private prayer content for advertising.',
@@ -130,7 +128,6 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       'Sign-in: Google, if you choose "Continue with Google".',
       'Purchases: Google Play and RevenueCat.',
       'Donations: Flutterwave.',
-      'Advertising: Google AdMob (free accounts in the Android app).',
       'Videos: YouTube (when you play a video).',
       'Premium Bible voices: our text-to-speech provider (ElevenLabs) receives only the public Bible text of a chapter, never your personal data.',
       'Authorities, where the law requires it. Otherwise we do not share your personal information.',
@@ -164,7 +161,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   },
   {
     title: '11. Children',
-    body: 'Prayer Fire is not directed at children under 13, and we do not knowingly collect data from children under 13. If you believe a child has given us personal data, contact us and we will delete it. Ads are never personalised for people who have not consented, and the strictest ad content rating (G) is requested.',
+    body: 'Prayer Fire is not directed at children under 13, and we do not knowingly collect data from children under 13. If you believe a child has given us personal data, contact us and we will delete it.',
   },
   {
     title: '12. Changes to this policy',

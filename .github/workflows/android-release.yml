@@ -134,23 +134,21 @@ jobs:
           ./gradlew clean bundleRelease --no-daemon
           ./gradlew assembleRelease --no-daemon
 
-      - name: Check the release build has Prayer Fire's real AdMob app id, the AD_ID permission and no test id
+      - name: Check the release build has no ads and no advertising ID
         working-directory: android
         run: |
-          # The merged manifest of the RELEASE variant is what ends up in the AAB.
+          # The merged manifest of the RELEASE variant is what ends up in the AAB. Prayer Fire shows no ads (AdMob removed
+          # 2026-12-22) and its Play Console declaration says it does not use the advertising ID.
           MANIFESTS=$(find app/build/intermediates -ipath '*merged_manifest*release*' -name AndroidManifest.xml)
           [ -n "$MANIFESTS" ] || { echo "::error::No merged release manifest found to check."; exit 1; }
           echo "$MANIFESTS"
-          if ! grep -q 'ca-app-pub-4222770426649249~2306815627' $MANIFESTS; then
-            echo "::error::The release manifest does not contain Prayer Fire's real AdMob app id."; exit 1
+          if grep -q 'com.google.android.gms.ads.APPLICATION_ID' $MANIFESTS; then
+            echo "::error::An AdMob app id is in the release manifest, but Prayer Fire has no ads."; exit 1
           fi
-          if grep -q '3940256099942544' $MANIFESTS; then
-            echo "::error::A Google TEST AdMob id is in the release manifest."; exit 1
+          if grep -q 'com.google.android.gms.permission.AD_ID' $MANIFESTS; then
+            echo "::error::The release manifest declares the AD_ID permission, but Prayer Fire does not use the advertising ID."; exit 1
           fi
-          if ! grep -q 'com.google.android.gms.permission.AD_ID' $MANIFESTS; then
-            echo "::error::The release manifest does not declare the AD_ID permission (Google Play requires it when the app uses the advertising ID)."; exit 1
-          fi
-          echo "Release manifest: real AdMob app id present, AD_ID permission declared, no test id."
+          echo "Release manifest: no AdMob id, no AD_ID permission."
 
       - name: Check R8 shrinking ran (Google Play "DEX code optimisation")
         working-directory: android

@@ -20,7 +20,6 @@ import {
   Sparkles,
   MessageSquareHeart,
 } from 'lucide-react';
-import { adPrivacyOptionsRequired, openAdPrivacyOptions } from '@/lib/adsClient';
 import { useEffect, useState } from 'react';
 import { isLowDataSwitchOn, setLowData } from '@/lib/lowData';
 import { cn } from '../utils/cn';
@@ -70,13 +69,10 @@ export default function AccountSettings({
   const [appVersion, setAppVersion] = useState<{ version: string; build: string } | null>(null);
   const [textScale, setTextScaleState] = useState(1);
   const { t } = useI18n();
-  // Google requires an "Ad privacy choices" entry for people in the EEA/UK once they have seen the consent form.
-  const [adChoices, setAdChoices] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
     setTextScaleState(getStoredTextScale());
-    setAdChoices(adPrivacyOptionsRequired());
     let cancelled = false;
     getAppVersionInfo().then((info) => {
       if (!cancelled) setAppVersion(info);
@@ -294,16 +290,6 @@ export default function AccountSettings({
                 <span className="flex-1 text-sm text-ink-soft">{t('legal.guidelines')}</span>
                 <ChevronRight className="w-4 h-4 text-ink-faint" />
               </a>
-              {adChoices && (
-                <button
-                  onClick={() => openAdPrivacyOptions()}
-                  className="w-full flex items-center gap-3 p-3 bg-card-2 rounded-xl border border-edge text-left hover:bg-card-3"
-                >
-                  <ShieldCheck className="w-4 h-4 text-acc-strong" />
-                  <span className="flex-1 text-sm text-ink-soft">{t('accountSettings.adPrivacyChoices')}</span>
-                  <ChevronRight className="w-4 h-4 text-ink-faint" />
-                </button>
-              )}
               <button
                 onClick={onExportData}
                 className="w-full flex items-center gap-3 p-3 bg-card-2 rounded-xl border border-edge text-left hover:bg-card-3"
