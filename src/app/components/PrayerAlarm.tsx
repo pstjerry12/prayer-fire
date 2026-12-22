@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { suppressAdsForSession } from '@/lib/adsGuard';
 import { useApp } from '@/app/context';
 import { buildAlarmContent } from '@/lib/alarmContent';
 import { GROUP_ALARMS_EVENT, groupAppointments } from '@/lib/groupAlarms';
@@ -69,8 +68,7 @@ export default function PrayerAlarm() {
 
   // The alarm's "Pray Now" button opens the app on the prayer session, not the home screen. Listened for once, as
   // soon as the app starts (not after the prayer times have loaded), and the prayer session page is fetched ahead of
-  // time, so Pray Now lands there quickly. (An alarm opening the app also switches ads off for this session: see
-  // lib/adsGuard.ts.)
+  // time, so Pray Now lands there quickly.
   useEffect(() => {
     let cancelled = false;
     let off: (() => void) | null = null;
@@ -82,7 +80,6 @@ export default function PrayerAlarm() {
         // prefetch is only a speed-up
       }
       listenPrayNow(() => {
-        suppressAdsForSession();
         routerRef.current.push('/startup');
       }).then((fn) => {
         if (cancelled) fn();
@@ -134,7 +131,6 @@ export default function PrayerAlarm() {
         setNativeAlarmContent(buildAlarmContent().map((c) => ({ ...c, point: textRef.current.tr(c.point) })));
 
         listenNotificationTap((data) => {
-          suppressAdsForSession();
           playAlarmTone(DEFAULT_TONE);
           setAlarmLabel(data.label || textRef.current.fallback);
           if (typeof window !== 'undefined') window.focus();

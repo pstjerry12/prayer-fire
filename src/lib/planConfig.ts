@@ -51,7 +51,6 @@ export const DEFAULT_PLAN_CONFIG: PlanConfig = {
       { text: 'Join prayer groups with a code or link' },
       { text: 'Tutorial videos and the podcast', soon: true },
       { text: 'One-tap sharing' },
-      { text: 'Shows small ads', soon: true },
     ],
   },
   partner: {
@@ -59,7 +58,6 @@ export const DEFAULT_PLAN_CONFIG: PlanConfig = {
     tagline: 'Everything in Free, plus more ways to grow',
     features: [
       { text: 'Everything in Free' },
-      { text: 'No ads', soon: true },
       { text: 'Premium Bible voices: stream or download', soon: true },
       { text: 'Devotional plans', soon: true },
       { text: 'Prayer Vault extras: verse audio, shareable verse images, saved collections, daily topic prayer plans', soon: true },
