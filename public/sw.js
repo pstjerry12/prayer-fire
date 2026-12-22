@@ -16,7 +16,7 @@
 //     filled the phone's storage.
 //   - Audio and video (range requests), which break when answered from a saved copy.
 
-const CACHE_NAME = 'pfm-cache-v3';
+const CACHE_NAME = 'pfm-cache-v4'; // v4: new praying-hands logo (drops the old flame logo from saved copies)
 
 // The offline Bible: one file per book and translation, saved in its own box that is never emptied or trimmed (the
 // app fills it in the background, see src/lib/bible/offline.ts, which uses the same name). Keep the two in step.
