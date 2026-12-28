@@ -83,4 +83,10 @@ for (const r of ['-keep class com.prayerfire.app.** { *; }', '-keep class com.ge
   ok(rules.includes(r), `keep rule: ${r}`);
 }
 
+// 8. Prayer point popup: no scrolling (text shrinks to fit), starts at the top, does not cover the whole screen.
+const reader = read('src/app/components/PrayerReader.tsx');
+ok(reader.includes("var(--fit)") && reader.includes('body.scrollHeight > body.clientHeight'), 'prayer text is sized to fit the popup');
+ok(reader.includes('body.scrollTop = 0'), 'each prayer point starts at the top');
+ok(/max-h-\[7\ddvh\]/.test(reader), 'popup leaves the app visible around it');
+
 console.log(`stability: all ${checks} checks passed`);
