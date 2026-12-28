@@ -47,7 +47,7 @@ android/
 
 Every logo file (Android `res/`, the website's `public/logo*.png` and the Play
 Store icon and feature graphic) is generated from one picture —
-`branding/prayer-fire-logo-source.jpg` (the praying-hands logo). Replace that,
+`branding/prayer-fire-logo-source.jpg` (the navy-and-gold "PRAYER FIRE" Bible with headphones and a flame). Replace that,
 then:
 
 ```bash

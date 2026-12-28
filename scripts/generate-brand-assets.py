@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Prayer Fire: Audio Bible — every logo file, made from one picture.
 
-Source of truth: branding/prayer-fire-logo-source.jpg (the square logo:
-praying hands on an open Bible, flame and speaker on navy).
+Source of truth: branding/prayer-fire-logo-source.jpg (the square logo, chosen by the
+owner in December 2026: a navy Bible saying "PRAYER FIRE", gold headphones and a flame,
+on a white background).
 
 Writes:
   public/logo.png, public/logo-sm.png, public/app-icon-512.png  (website + in-app logo)
@@ -26,9 +27,33 @@ SRC = ROOT / "branding" / "prayer-fire-logo-source.jpg"
 RES = ROOT / "android" / "app" / "src" / "main" / "res"
 PUBLIC = ROOT / "public"
 STORE = ROOT / "store-assets"
-NAVY = (0, 4, 35)  # adaptive-icon background: the navy at the logo's edges
+WHITE = (255, 255, 255)  # the logo's background, also the adaptive-icon background
+NAVY = (13, 32, 120)  # the Bible's blue, used for text on the feature graphic
+GOLD_TEXT = (176, 112, 20)  # a darker gold that is readable on white
 
-art = Image.open(SRC).convert("RGB")
+# The picture's background is an off-white (252-254) with faint noise; lift everything from 245 up to pure
+# white so it blends into the white icon background without a visible grey box.
+raw = Image.open(SRC).convert("RGB").point(lambda v: min(255, round(v * 255 / 245)))
+# The picture without its empty white border (anything lighter than 240 counts as background).
+_box = raw.convert("L").point(lambda v: 255 if v < 240 else 0).getbbox() or (0, 0, raw.width, raw.height)
+content = raw.crop(_box)
+
+
+def framed(size, fill):
+    """The logo centred on white, its height `fill` of the square (the rest is breathing room)."""
+    canvas = Image.new("RGB", (size, size), WHITE)
+    h = int(size * fill)
+    w = max(1, int(h * content.width / content.height))
+    if w > int(size * fill):  # keep wide pictures inside too
+        w = int(size * fill)
+        h = max(1, int(w * content.height / content.width))
+    canvas.paste(content.resize((w, h), Image.LANCZOS), ((size - w) // 2, (size - h) // 2))
+    return canvas
+
+
+# Website, Play icon and old-style phone icons: the logo fills 82% of the square, so nothing is
+# cut off when a phone or the website shows it in a circle or a rounded square.
+art = framed(1024, 0.82)
 
 
 def square(size):
@@ -94,29 +119,29 @@ def glyph(size, scale=1.0):
 
 
 def feature_graphic():
+    """Play Store banner: white like the logo, words on the left, the logo on the right."""
     W, H = 1024, 500
-    g = Image.new("RGB", (W, H), (0, 3, 33))
-    pic = art.resize((560, 560), Image.LANCZOS).crop((0, 40, 560, 540))
-    fade = Image.new("L", (560, 500), 255)
-    fd = ImageDraw.Draw(fade)
-    for i in range(140):
-        fd.line([(i, 0), (i, 500)], fill=int(255 * i / 140))
-    g.paste(pic, (W - 560, 0), fade)
+    g = Image.new("RGB", (W, H), WHITE)
+    pic = framed(460, 0.92)
+    g.paste(pic, (W - 460 - 30, (H - 460) // 2))
     d = ImageDraw.Draw(g)
-    fonts = Path("/usr/share/fonts/truetype/google-fonts")
 
-    def font(name, size, fallback="DejaVuSans.ttf"):
-        try:
-            return ImageFont.truetype(str(fonts / name), size)
-        except OSError:
-            return ImageFont.truetype(fallback, size)
+    def font(paths, size):
+        for path in paths:
+            try:
+                return ImageFont.truetype(path, size)
+            except OSError:
+                continue
+        return ImageFont.load_default()
 
-    gold = (242, 190, 80)
-    d.text((56, 118), "Prayer Fire", font=font("Poppins-Bold.ttf", 72), fill=(255, 255, 255))
-    d.text((56, 206), "Audio Bible", font=font("Poppins-Medium.ttf", 40), fill=gold)
-    d.line([(56, 268), (146, 268)], fill=gold, width=3)
-    d.text((56, 290), "A cure for prayerlessness", font=font("Lora-Italic-Variable.ttf", 30, "DejaVuSerif-Italic.ttf"), fill=(235, 235, 245))
-    d.text((56, 350), "Pray  ·  Listen  ·  Believe", font=font("Poppins-Regular.ttf", 22), fill=gold)
+    bold = ["/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf", "DejaVuSans-Bold.ttf"]
+    medium = ["/usr/share/fonts/opentype/inter/InterDisplay-Medium.otf", "DejaVuSans.ttf"]
+    italic = ["/usr/share/fonts/opentype/inter/InterDisplay-MediumItalic.otf", "DejaVuSerif-Italic.ttf"]
+    d.text((60, 120), "Prayer Fire", font=font(bold, 76), fill=NAVY)
+    d.text((62, 212), "Audio Bible", font=font(medium, 40), fill=GOLD_TEXT)
+    d.line([(62, 276), (152, 276)], fill=GOLD_TEXT, width=3)
+    d.text((62, 298), "A cure for prayerlessness", font=font(italic, 30), fill=(55, 65, 81))
+    d.text((62, 356), "Pray  ·  Listen  ·  Believe", font=font(medium, 22), fill=GOLD_TEXT)
     return g
 
 
@@ -137,13 +162,10 @@ def main():
         s = square(px)
         save_png(rounded(s), RES / f"mipmap-{dens}" / "ic_launcher.png")
         save_png(circle(s), RES / f"mipmap-{dens}" / "ic_launcher_round.png")
-    # Adaptive icon layers (108dp; the launcher shows only the inner ~66-72dp,
-    # so the picture is drawn at 70% on the logo's navy and nothing is cut off).
+    # Adaptive icon layers (108dp; the launcher shows only the inner ~66-72dp circle or
+    # rounded square, so the logo is drawn 60dp tall on white and nothing is cut off).
     for dens, px in {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324, "xxxhdpi": 432}.items():
-        fg_layer = Image.new("RGBA", (px, px), NAVY + (255,))
-        big = int(px * 0.70)
-        fg_layer.paste(square(big), ((px - big) // 2, (px - big) // 2))
-        save_png(fg_layer, RES / f"mipmap-{dens}" / "ic_launcher_foreground.png")
+        save_png(framed(px, 60 / 108), RES / f"mipmap-{dens}" / "ic_launcher_foreground.png")
         save_png(glyph(px, 0.55), RES / f"mipmap-{dens}" / "ic_launcher_monochrome.png")
     # Status-bar notification glyph (white on transparent).
     for dens, px in {"mdpi": 24, "hdpi": 36, "xhdpi": 48, "xxhdpi": 72, "xxxhdpi": 96}.items():
@@ -151,7 +173,7 @@ def main():
 
     (RES / "values" / "ic_launcher_background.xml").write_text(
         '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
-        '    <color name="ic_launcher_background">#000423</color>\n</resources>\n')
+        '    <color name="ic_launcher_background">#FFFFFF</color>\n</resources>\n')
     print("Done: logo files written to public/, store-assets/ and android res/.")
 
 
