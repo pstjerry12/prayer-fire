@@ -51,9 +51,9 @@ def framed(size, fill):
     return canvas
 
 
-# Website, Play icon and old-style phone icons: the logo fills 82% of the square, so nothing is
-# cut off when a phone or the website shows it in a circle or a rounded square.
-art = framed(1024, 0.82)
+# Website, Play icon and old-style phone icons: the logo fills 94% of the square. The owner prefers
+# the logo big, even though a circle crop then trims the very edge of the ear cups (Dec 2026).
+art = framed(1024, 0.94)
 
 
 def square(size):
@@ -162,10 +162,11 @@ def main():
         s = square(px)
         save_png(rounded(s), RES / f"mipmap-{dens}" / "ic_launcher.png")
         save_png(circle(s), RES / f"mipmap-{dens}" / "ic_launcher_round.png")
-    # Adaptive icon layers (108dp; the launcher shows only the inner ~66-72dp circle or
-    # rounded square, so the logo is drawn 60dp tall on white and nothing is cut off).
+    # Adaptive icon layers (108dp; the launcher shows only the inner ~72dp circle or rounded square).
+    # The logo is drawn 70dp tall on white: big, as the owner prefers; a circle crop trims only the
+    # outer edge of the ear cups.
     for dens, px in {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324, "xxxhdpi": 432}.items():
-        save_png(framed(px, 60 / 108), RES / f"mipmap-{dens}" / "ic_launcher_foreground.png")
+        save_png(framed(px, 70 / 108), RES / f"mipmap-{dens}" / "ic_launcher_foreground.png")
         save_png(glyph(px, 0.55), RES / f"mipmap-{dens}" / "ic_launcher_monochrome.png")
     # Status-bar notification glyph (white on transparent).
     for dens, px in {"mdpi": 24, "hdpi": 36, "xhdpi": 48, "xxhdpi": 72, "xxxhdpi": 96}.items():
