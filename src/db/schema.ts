@@ -148,6 +148,14 @@ export const userStudy = pgTable("user_study", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+// Optional prayer backup: a row exists only for people who said yes (supabase/prayer-backup.sql, src/lib/prayerBackup.ts).
+export const prayerBackup = pgTable("prayer_backup", {
+  userId: text("user_id").primaryKey(),
+  data: jsonb("data").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 // Paid subscription state: one row per account per plan (partner / leader). Written ONLY by the
 // RevenueCat webhook (/api/revenuecat/webhook) and the sync route (/api/subscription/sync), which
 // mirror what Google Play (via RevenueCat) says. The app reads it to unlock features.

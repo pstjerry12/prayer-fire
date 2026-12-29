@@ -1,11 +1,9 @@
 import { getStoredToken } from '@/lib/authClient';
 import type { IntercessoryPrayer } from '@/app/types';
 
-// Client for /api/intercessory-prayers — the Supabase-backed store shared by
-// the Prayer Workshop (writes) and the Start-Up Prayer session (reads).
-// Sends the stored JWT as a Bearer token, same fallback the server route
-// already accepts, since cookies don't always ride along inside the
-// Capacitor WebView.
+// Reads the prayers for others that older versions of the app saved online for every signed-in person. New ones stay on
+// the phone and go online only in the optional prayer backup (lib/prayerBackup.ts).
+// Sends the stored token, because cookies don't always ride along inside the Android app.
 
 function authHeaders(): HeadersInit {
   const token = getStoredToken();
@@ -20,19 +18,4 @@ export async function fetchIntercessoryPrayers(): Promise<IntercessoryPrayer[]> 
   if (!res.ok) return [];
   const data = (await res.json()) as { prayers?: IntercessoryPrayer[] };
   return data.prayers ?? [];
-}
-
-export async function createIntercessoryPrayer(input: {
-  category: string;
-  title: string;
-  details: string;
-}): Promise<IntercessoryPrayer | null> {
-  const res = await fetch('/api/intercessory-prayers', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...authHeaders() },
-    body: JSON.stringify(input),
-  });
-  if (!res.ok) return null;
-  const data = (await res.json()) as { prayer?: IntercessoryPrayer };
-  return data.prayer ?? null;
 }

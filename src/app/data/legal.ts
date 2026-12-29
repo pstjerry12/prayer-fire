@@ -7,7 +7,7 @@ export interface LegalSection {
 }
 
 /** Shown on every legal page. Change it here whenever the text below changes (do not use today's date: it must stay fixed). */
-export const LEGAL_UPDATED = '22 December 2026';
+export const LEGAL_UPDATED = '29 December 2026';
 export const CONTACT_EMAIL = 'prayerfiremovemnt@gmail.com';
 /** The company that owns and runs Prayer Fire (the Google Play developer since the November 2026 account transfer). */
 export const OPERATOR = 'Nexus Digital Collective Ltd';
@@ -95,7 +95,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     title: '2. Information we collect',
     bullets: [
       'Account: your name, email address and/or phone number (with country dial code) and a securely hashed password. If you sign in with Google, we receive your name and email from Google.',
-      'Your prayer content: private prayer points, schedules, fasting plans, bookmarks and preferences are stored on your device. If you are signed in, intercessory prayers and the My Study backup (bookmarks, highlights, sermon notes) are also stored on our servers, private to your account.',
+      'Your prayer content: private prayer points (your own, for your family and for others), your Prayer Journal, schedules, fasting plans, bookmarks and preferences are stored on your device. Prayer backup is optional and off unless you turn it on: if you say yes, your prayer points and Prayer Journal are also stored on our servers, private to your account, so you can get them back on another phone. If you are signed in, the My Study backup (bookmarks, highlights, sermon notes) is also stored on our servers, private to your account. Prayers for others that you wrote with an app version from before 29 December 2026 while signed in were saved the same way; new ones follow your prayer backup choice.',
       'Community content: prayer requests, testimonies, group posts, comments, "I’m praying" taps, group check-ins, group membership and the display name you use in a group. Content you publish is visible to the people it is published to (a group, or everyone for public requests, testimonies and alerts).',
       'Global Prayer Alerts: when you tap "I’m praying" we record that your account prayed and the country of the request, taken from your connection. We use it for the counter and the list of countries. We do not record a precise location.',
       'App activity: when you are signed in we record the days on which your account opens the app, to understand usage and, if needed, send a friendly reminder.',
@@ -119,7 +119,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   },
   {
     title: '4. Privacy of prayer content',
-    body: 'Your private prayer points and notes stay on your device, or on our servers private to your account if you use backup. We do not read, share, or display them. Only what you choose to publish is shared, and only with the audience it is published to. Group leaders can see the posts in their group and the display names of its members. Group members see only display names, never emails or phone numbers.',
+    body: 'Your private prayer points and Prayer Journal stay on your device unless you turn on prayer backup. You can turn it off at any time in Settings (Privacy & Data), which deletes the online copy and leaves the prayers on your phone. Backed-up prayers and notes are private to your account: other users cannot see them, and we do not read, share, or display them. Only what you choose to publish is shared, and only with the audience it is published to. Group leaders can see the posts in their group and the display names of its members. Group members see only display names, never emails or phone numbers.',
   },
   {
     title: '5. Who we share it with',
@@ -157,7 +157,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   },
   {
     title: '10. Deleting your account and data',
-    body: `Delete your account in the app (Settings, Privacy & Data, Delete my account) or at prayer-fire.vercel.app${DELETE_ACCOUNT_PATH}. We then delete your profile and the data linked to it: server backups of your notes and prayers, your group memberships, posts, comments and prayer marks, groups you lead (with their content), your app-activity record and the link between your account and any feedback you sent (the message itself may stay, anonymously). Data on your own phone is cleared on this device. Cancel any Google Play subscription yourself in Google Play. If you cannot sign in, email ${CONTACT_EMAIL} from the address on your account.`,
+    body: `Delete your account in the app (Settings, Privacy & Data, Delete my account) or at prayer-fire.vercel.app${DELETE_ACCOUNT_PATH}. We then delete your profile and the data linked to it: server backups of your notes and prayers (including the prayer backup, if you turned it on), your group memberships, posts, comments and prayer marks, groups you lead (with their content), your app-activity record and the link between your account and any feedback you sent (the message itself may stay, anonymously). Data on your own phone is cleared on this device. Cancel any Google Play subscription yourself in Google Play. If you cannot sign in, email ${CONTACT_EMAIL} from the address on your account.`,
   },
   {
     title: '11. Children',

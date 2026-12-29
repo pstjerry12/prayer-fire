@@ -11,7 +11,6 @@ import { cn } from '../utils/cn';
 import type { PrayerPoint, IntercessoryPrayer, IntercessoryCategory, PrayerEntry } from '@/app/types';
 import { useApp } from '@/app/context';
 import { playChime, useSpeechToText } from '@/lib/clientUtils';
-import { createIntercessoryPrayer } from '@/lib/intercessoryPrayersClient';
 import PrayerReader, { type ReaderItem } from './PrayerReader';
 import { useI18n } from '@/app/i18n';
 import AutoGrowTextarea from './AutoGrowTextarea';
@@ -326,11 +325,10 @@ function SpecialPrayerForm() {
 
 function IntercessoryForm() {
   const { t } = useI18n();
-  const { user, intercessoryPrayers, setIntercessoryPrayers } = useApp();
+  const { intercessoryPrayers, setIntercessoryPrayers } = useApp();
   const [title, setTitle] = useState('');
   const [details, setDetails] = useState('');
   const [category, setCategory] = useState(t('ui.individualByNameChallenge'));
-  const [saving, setSaving] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
 
   const categories = [
@@ -339,13 +337,10 @@ function IntercessoryForm() {
     t('ui.theSickSuffering'), t('ui.theLostSearching'), t('ui.persecutedChurch'),
   ];
 
-  const handleSubmit = async () => {
-    if (!title.trim() || saving) return;
+  const handleSubmit = () => {
+    if (!title.trim()) return;
 
-    // Local state stays the source of truth for guests (and for the rest of
-    // this screen's own "My Saved Prayers" list) — signed-in users
-    // additionally get it saved to Supabase, which is what the Start-Up
-    // Prayer session reads from.
+    // Stays on the phone. It goes online only in the person's own prayer backup, if they turned that on.
     const local: IntercessoryPrayer = {
       id: Date.now().toString(), createdAt: new Date().toISOString(),
       title, details, category, isAnswered: false,
@@ -354,11 +349,6 @@ function IntercessoryForm() {
     setTitle('');
     setDetails('');
 
-    if (user) {
-      setSaving(true);
-      await createIntercessoryPrayer({ category, title: local.title, details: local.details });
-      setSaving(false);
-    }
     setJustSaved(true);
     setTimeout(() => setJustSaved(false), 2500);
   };
@@ -386,15 +376,12 @@ function IntercessoryForm() {
         <AutoGrowTextarea placeholder={t('prayerWorkshop.eGHealingSalvationBreakthrough')} fullScreenTitle="What are you praying for?" value={details} onChange={(e) => setDetails(e.target.value)} minRows={4} className="w-full bg-card rounded-lg px-3 py-2 text-sm leading-relaxed text-ink placeholder-ink-faint border border-edge-strong focus:outline-none focus:ring-2 focus:ring-danger/40" />
       </div>
       <button onClick={handleSubmit} disabled={!title.trim()} className="w-full py-3 bg-danger text-white rounded-xl text-sm font-bold hover:bg-danger transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
-        <Heart className="w-4 h-4" /> {saving ? 'Saving…' : t('ui.addToIntercessoryPrayerList')}
+        <Heart className="w-4 h-4" /> {t('ui.addToIntercessoryPrayerList')}
       </button>
       {justSaved && (
         <p className="text-acc-strong text-xs font-semibold text-center flex items-center justify-center gap-1">
           <Check className="w-3.5 h-3.5" /> Added to your Intercessory Prayer list
         </p>
-      )}
-      {!user && (
-        <p className="text-ink-faint text-[0.625rem] text-center">{t('prayerWorkshop.signInToAlsoSee')}</p>
       )}
       <p className="text-danger/70 text-[0.625rem] text-center italic">{t('prayerWorkshop.prayingForOthersIsStanding')}</p>
     </div>
