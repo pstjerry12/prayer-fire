@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 
 const LAST_PATH_KEY = 'pfm_last_path';
 const LAST_PATH_AT_KEY = 'pfm_last_path_at';
+const RESTORE_CHECKED_KEY = 'pfm_restore_checked';
 const RESUME_WINDOW_MS = 3 * 60 * 60 * 1000; // 3 hours
 
 /**
@@ -19,9 +20,15 @@ const RESUME_WINDOW_MS = 3 * 60 * 60 * 1000; // 3 hours
  * sessionStorage/in-memory state) and redirecting back to it once, on
  * boot, closes that gap.
  *
- * Only acts once per JS runtime lifetime (the ref guard) — later,
- * genuinely user-driven navigation is never touched. The time window
- * avoids resuming into a days-old screen after a long, intentional gap.
+ * Two rules keep this from getting in the way:
+ *  - Only when the app opened on Home. Anything else was asked for by name
+ *    (a link to /privacy, a shared page), so it is left alone.
+ *  - Only once per app start. The mark is in sessionStorage, which outlives
+ *    a page reload but not a killed app: with no internet, moving to the
+ *    last screen can reload the page, and checking again after that reload
+ *    used to go round and round without end.
+ * The time window avoids resuming into a days-old screen after a long,
+ * intentional gap.
  */
 export default function RouteMemory() {
   const pathname = usePathname();
@@ -33,10 +40,13 @@ export default function RouteMemory() {
     restoreCheckedRef.current = true;
 
     try {
+      if (sessionStorage.getItem(RESTORE_CHECKED_KEY) === '1') return;
+      sessionStorage.setItem(RESTORE_CHECKED_KEY, '1');
+      if (pathname !== '/') return;
       const lastPath = localStorage.getItem(LAST_PATH_KEY);
       const lastAt = Number(localStorage.getItem(LAST_PATH_AT_KEY) || 0);
       const withinWindow = Date.now() - lastAt < RESUME_WINDOW_MS;
-      if (lastPath && lastPath !== pathname && withinWindow) {
+      if (lastPath && lastPath !== '/' && withinWindow) {
         router.replace(lastPath);
       }
     } catch {

@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { eq } from "drizzle-orm";
-import { db } from "@/db";
+import { db, pool } from "@/db";
 import { users } from "@/db/schema";
-import { verifyPassword, signToken, AUTH_COOKIE, TOKEN_MAX_AGE } from "@/lib/auth";
+import { verifyPassword, signToken, limiterSecret, AUTH_COOKIE, TOKEN_MAX_AGE } from "@/lib/auth";
+import { allowLoginTry, clearLoginTries, connectionOf, loginKeys } from "@/lib/loginLimit";
 import { toAuthUser } from "@/lib/user";
 import { promoteAdminIfMatches } from "@/lib/adminBootstrap";
 
@@ -26,6 +27,15 @@ export async function POST(request: Request) {
 
     const isEmail = identifier.includes("@");
     const normalized = isEmail ? identifier.toLowerCase() : identifier.replace(/\D/g, "");
+
+    // Before anything else, so guessing which accounts exist is limited too.
+    const tries = loginKeys(normalized, connectionOf(request.headers), limiterSecret());
+    if (!(await allowLoginTry(pool, tries))) {
+      return NextResponse.json(
+        { error: "Too many sign-in tries. Please wait 15 minutes, then try again." },
+        { status: 429, headers: { "Retry-After": "900" } }
+      );
+    }
 
     const rows = await db
       .select()
@@ -56,6 +66,8 @@ export async function POST(request: Request) {
       }
       return NextResponse.json({ error: "Incorrect password. Please try again." }, { status: 401 });
     }
+
+    await clearLoginTries(pool, tries);
 
     // Never downgrade an existing admin: the DB is the source of truth for
     // role, and ADMIN_EMAIL is only used to *promote* (not demote).

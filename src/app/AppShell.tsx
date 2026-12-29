@@ -29,6 +29,7 @@ import SignInGate, { useSignInRequired } from './components/SignInGate';
 import NavProgress from './components/NavProgress';
 import PrefetchRoutes from './components/PrefetchRoutes';
 import BibleOfflineSync from './components/BibleOfflineSync';
+import PagesOfflineSync from './components/PagesOfflineSync';
 
 function Overlays() {
   const {
@@ -138,6 +139,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       <SplashScreen />
       <NavProgress />
       <PrefetchRoutes />
+      <PagesOfflineSync />
       <BibleOfflineSync />
       <ServiceWorkerRegister />
       <RouteMemory />

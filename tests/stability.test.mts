@@ -43,7 +43,7 @@ type Handler = (event: { request: Request; respondWith: (r: unknown) => void; wa
 const handlers: Record<string, Handler> = {};
 const sandbox = {
   self: { addEventListener: (type: string, fn: Handler) => { handlers[type] = fn; }, location: { origin: 'https://prayer-fire.vercel.app' }, skipWaiting() {}, clients: {} },
-  caches: { match: async () => undefined, open: async () => ({ put: async () => {}, keys: async () => [], delete: async () => true }), keys: async () => [] },
+  caches: { match: async () => undefined, open: async () => ({ match: async () => undefined, put: async () => {}, keys: async () => [], delete: async () => true }), keys: async () => [] },
   fetch: async () => new Response('net'),
   URL, Response, setTimeout, Promise,
 };
@@ -71,6 +71,54 @@ ok(read('src/lib/bible/loadTranslation.ts').includes('readSavedBook(id, osis)'),
 ok(read('src/app/AppShell.tsx').includes('<BibleOfflineSync />'), 'the chosen Bible is saved in the background');
 ok(answered(`${site}/startup`, { mode: 'navigate' }), 'sw handles page loads (offline fallback)');
 ok(Number(/'pfm-cache-v(\d+)'/.exec(read('public/sw.js'))?.[1] ?? 0) >= 3, 'old poisoned cache is cleared by the new cache name (v3 or later)');
+
+// 6b. No internet: each screen shows its own saved page, or goes Home by Home's own address. Home's page is never shown at
+// another address, and the "last screen" is restored at most once per app start (both made the app reload without end).
+type Box = Map<string, string>;
+const offlineWorld = (boxes: Record<string, Box>) => {
+  const on: Record<string, Handler> = {};
+  const deleted: string[] = [];
+  const pathOf = (r: Request | string) => new URL(typeof r === 'string' ? r : r.url, 'https://prayer-fire.vercel.app').pathname;
+  const box = (b: Box) => ({ match: async (r: Request | string) => (b.has(pathOf(r)) ? new Response(b.get(pathOf(r))) : undefined), put: async () => {}, keys: async () => [], delete: async () => true });
+  vm.runInNewContext(read('public/sw.js'), {
+    self: { addEventListener: (t: string, fn: Handler) => { on[t] = fn; }, location: { origin: 'https://prayer-fire.vercel.app' }, skipWaiting() {}, clients: { claim: async () => {} } },
+    caches: {
+      keys: async () => Object.keys(boxes),
+      open: async (name: string) => box(boxes[name] ?? new Map()),
+      delete: async (name: string) => { deleted.push(name); return true; },
+      match: async (r: Request | string) => { for (const b of Object.values(boxes)) if (b.has(pathOf(r))) return new Response(b.get(pathOf(r))); return undefined; },
+    },
+    fetch: async () => { throw new TypeError('Failed to fetch'); },
+    // The browser accepts a plain path here; Node's Response.redirect wants a full address.
+    URL, Response: Object.assign(function R() {}, { error: () => Response.error(), redirect: (to: string, code: number) => new Response(null, { status: code, headers: { location: to } }) }), setTimeout, Promise,
+  });
+  const visit = async (path: string): Promise<Response> => {
+    const req = new Request(`https://prayer-fire.vercel.app${path}`);
+    Object.defineProperty(req, 'mode', { value: 'navigate' });
+    let out: unknown;
+    on.fetch({ request: req, respondWith: (r) => { out = r; }, waitUntil: () => {} });
+    return (await out) as Response;
+  };
+  const activate = async () => { let p: unknown; on.activate({ request: new Request('https://x.test'), respondWith: () => {}, waitUntil: (w) => { p = w; } }); await p; return deleted; };
+  return { visit, activate };
+};
+const DONE: [string, string] = ['/__pfm-pages-complete', 'ok'];
+const world = offlineWorld({ 'pfm-pages-half': new Map([['/fasting', 'half-saved']]), 'pfm-pages-abc': new Map([['/', 'HOME'], ['/fasting', 'FASTING'], DONE]), 'pfm-bible-v1': new Map(), 'pfm-cache-v1': new Map() });
+ok((await (await world.visit('/fasting')).text()) === 'FASTING', 'offline: a saved screen shows itself (from the complete set)');
+ok((await (await world.visit('/fasting?tab=2')).text()) === 'FASTING', 'offline: also with extra words in the address');
+const lost = await world.visit('/bible/topic/healing');
+ok(lost.status === 302 && lost.headers.get('location') === '/', 'offline: a screen never saved goes Home, not Home shown at the wrong address');
+ok((await offlineWorld({}).visit('/')).type === 'error', 'offline: nothing saved at all is an error, never a circle');
+const gone = await world.activate();
+ok(gone.length === 1 && gone[0] === 'pfm-cache-v1', 'an update keeps the saved screens and the Bible');
+const memory = read('src/app/components/RouteMemory.tsx');
+ok(memory.includes("if (pathname !== '/') return;"), 'a link to another screen is never replaced by the last screen');
+ok(memory.indexOf('sessionStorage.setItem(RESTORE_CHECKED_KEY') > 0 && memory.indexOf('sessionStorage.setItem(RESTORE_CHECKED_KEY') < memory.indexOf('router.replace('), 'the last screen is restored at most once per app start');
+const { assetsIn, OFFLINE_PAGES, PAGES_CACHE_PREFIX, PAGES_DONE_URL } = await import('../src/lib/offlinePages.ts');
+ok(swText.includes(`'${PAGES_CACHE_PREFIX}'`) && swText.includes(`'${PAGES_DONE_URL}'`), 'page and service worker use the same names for saved screens');
+ok(OFFLINE_PAGES.every((p: string) => p === '/' || existsSync(new URL(`../src/app${p}/page.tsx`, import.meta.url))), 'every saved screen exists');
+ok(assetsIn('<script src="/_next/static/chunks/a.js"></script>"\\"/_next/static/chunks/b.js\\""<link href="/_next/static/chunks/a.js">').join() === '/_next/static/chunks/a.js,/_next/static/chunks/b.js', 'finds the files a page needs');
+ok(!existsSync(new URL('../src/app/api/auth/google/route.ts', import.meta.url)), 'the demo sign-in is gone');
 
 // 7. Release build is shrunk/obfuscated by R8 (Play "DEX code optimisation"), without breaking what is found by name.
 const appGradle = read('android/app/build.gradle');
