@@ -22,6 +22,11 @@ const CACHE_NAME = 'pfm-cache-v6'; // v6: navy-and-gold logo, drawn bigger (drop
 // app fills it in the background, see src/lib/bible/offline.ts, which uses the same name). Keep the two in step.
 const BIBLE_CACHE = 'pfm-bible-v1';
 
+// The app's main screens, one complete set per website version, saved by src/lib/offlinePages.ts (same names there). A
+// box without the "complete" mark was cut short and is not used.
+const PAGES_CACHE_PREFIX = 'pfm-pages-';
+const PAGES_DONE_URL = '/__pfm-pages-complete';
+
 const PRECACHE_URLS = ['/logo-sm.png', '/manifest.webmanifest'];
 
 // When the network is this slow to answer a page, show the saved copy instead of a frozen screen.
@@ -42,7 +47,11 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== BIBLE_CACHE).map((k) => caches.delete(k)))
+        Promise.all(
+          keys
+            .filter((k) => k !== CACHE_NAME && k !== BIBLE_CACHE && !k.startsWith(PAGES_CACHE_PREFIX))
+            .map((k) => caches.delete(k))
+        )
       )
       .then(() => self.clients.claim())
   );
@@ -72,6 +81,20 @@ function save(req, res) {
     .catch(() => {});
 }
 
+// The saved copy of exactly this screen, or undefined. Never another screen's page: Home's page shown at another
+// address made the app reload without end when there was no internet.
+async function savedPage(req) {
+  const path = new URL(req.url).pathname;
+  for (const name of await caches.keys()) {
+    if (!name.startsWith(PAGES_CACHE_PREFIX)) continue;
+    const box = await caches.open(name);
+    if (!(await box.match(PAGES_DONE_URL))) continue;
+    const page = await box.match(path, { ignoreVary: true });
+    if (page) return page;
+  }
+  return caches.match(req, { ignoreVary: true, ignoreSearch: true });
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -99,12 +122,13 @@ self.addEventListener('fetch', (event) => {
           return res;
         });
         network.catch(() => {}); // a late failure after the saved copy was shown is not an error
-        const cached = await caches.match(req);
+        const cached = await savedPage(req).catch(() => undefined);
         if (!cached) {
           try {
             return await network;
           } catch {
-            return (await caches.match('/')) || Response.error();
+            // No internet and this screen was never saved: go to Home (properly, by its own address).
+            return url.pathname === '/' ? Response.error() : Response.redirect('/', 302);
           }
         }
         const timeout = new Promise((resolve) => setTimeout(() => resolve(cached), NAVIGATION_TIMEOUT_MS));

@@ -144,7 +144,7 @@ prayer-fire/
 ├── store-assets/                 Play listing graphics (icon 512, feature graphic, screenshot template)
 ├── supabase/
 │   ├── rls.sql                   Row Level Security policies — re-run after every drizzle-kit push
-│   └── seed-testimonials.sql
+│   └── login-attempts.sql         password-guess limit (§14, 2026-12-29)
 └── src/
     ├── db/
     │   ├── index.ts              pg Pool + drizzle() (throws if DATABASE_URL missing)
@@ -731,7 +731,7 @@ Notes:
    - Root cause not yet found. It is probably date/locale- or localStorage-dependent render output on `/`.
 2. **Premium on the WEB is client-side only** (`upp_is_premium` / `upp_trial_start` in localStorage). It can be bypassed and the trial restarted. That is acceptable only because nothing is sold yet. Real subscriptions need Play Billing with server-side entitlement.
 3. ~~Prayer Groups are device-local~~ Fixed: groups are shared and server-side (see §5 Prayer Groups). Moderation, analytics and featured groups are still to be built.
-4. **Legacy demo Google route** `POST /api/auth/google` creates or reuses a demo account (`demo.google@prayerfire.example`). It is unused by the UI and should be deleted.
+4. ~~Legacy demo Google route~~ Fixed 2026-12-29: `POST /api/auth/google` (signed anyone in as a demo account) is deleted. The real flows are `google/start` and `google/callback`.
 5. **`JWT_SECRET` has a hard-coded fallback** in `src/lib/auth.ts`. If the env var were ever missing in production, tokens would be signed with a public value. Consider throwing in production instead.
 6. **Donation verification "demo fallback":** if no Flutterwave secret key is configured at all, `/api/donations` records donations as `success` without verification. That's fine while the live key is set, but risky if it is removed.
 7. **Paystack KYC drafts were publicly downloadable until PR #62.** They have been moved from `public/` to `docs/payments/`, so the live site no longer serves them. Two caveats remain:
@@ -741,7 +741,7 @@ Notes:
 8. **Lint is not clean.** `npm run lint` reports pre-existing errors (mainly `react-hooks/set-state-in-effect` and `react/no-unescaped-entities`, e.g. `AccountSettings.tsx`, `admin/page.tsx`). CI runs only `tsc` and `next build`. New code should lint clean.
 9. **`package.json` name is still `nextjs-postgresql-template`** (cosmetic).
 10. **Pricing FX rates are hard-coded** in `pricingPlans.ts` (e.g. NGN 1500/USD) and go stale.
-11. **The service worker caches same-origin GETs cache-first** (stale-while-revalidate), including most `/api/*` responses. Users may briefly see stale announcements and testimonials until the background refresh. `/api/app-version` and **everything under `/api/admin/`** are explicitly bypassed so admin data is never stale. (When testing with Playwright `page.route`, set `serviceWorkers: 'block'` or the service worker will bypass your mocks.)
+11. ~~The service worker serves stale `/api/*` answers~~ Fixed 2026-12-04: `/api/*` is never cached. (When testing with Playwright `page.route`, set `serviceWorkers: 'block'` or the service worker will bypass your mocks.)
 12. **Earlier "app froze / blank white screen after the alarm" report:**
     - No code cause was found, and all deployments were READY.
     - It was most likely the phone's network reconnecting after Doze woke it for the alarm, since the WebView loads the live site.
@@ -760,10 +760,9 @@ Notes:
    - **Once approved:** Play Console → Production → Create new release → "Add from library" (latest closed-test build). Start a **staged rollout of about 20%**, then go to 100%. Set `android_latest_build` to that versionCode once it is live.
 2. Keep testers engaged. Keep ≥ 12 opted in, and add a buffer of 2–3. Add a `whatsNew.ts` entry with every user-visible change.
 3. **Housekeeping:**
-   - Delete the demo `POST /api/auth/google` route.
    - Make `JWT_SECRET` mandatory in production.
 4. Fix the Home-page hydration mismatch (#418) at its root.
-5. Optional: a "Reconnecting…" / offline screen when the WebView can't reach the live site.
+5. **From the 2026-12-29 checkup, still open:** online backup of prayer points (today they live only on the phone), "Forgot password" by email (needs an email-sending service), security updates (`next`, `@capacitor/android`; Capacitor needs a new Android build), translate Manual / Privacy / Terms / Community Guidelines / Delete account, leftover ad settings.
 6. Optional: make Prayer Groups real (server tables and APIs) so members actually share prayers and messages.
 7. **Google Play Billing is built (build 26, PR #87, draft until the owner says merge).** Remaining are the owner's manual steps (Play Console products and prices, RevenueCat project, service account, Supabase + Vercel secrets, licence-tester test: see `docs/PLAY-BILLING-SETUP.md`), then update the Play Console in-app-purchase declaration, Data safety and the privacy policy. Later: build the Leader extras that were removed from the paywall (analytics, moderation tools, featured groups) before advertising them; decide whether the web should take real payments; check the RevenueCat defer call and the first price change/offer on a licence tester.
 8. Optional: rename the friendly name "Prayer Fire Movement" → "Prayer Fire" in Play Console's Android developer verification page (cosmetic).
@@ -774,6 +773,7 @@ Notes:
 ## 14. Recent change log (closed-test period, newest first)
 | PR | Change |
 |---|---|
+| next | **Checkup fixes (2026-12-29, web only):** (1) *Offline reloading:* with no internet the app reloaded without end when the last screen was not Home (about 59 page loads in 9 s), because `sw.js` answered every unsaved screen with Home's page and `RouteMemory` then tried again. Now 20 main screens are saved in the background, one complete set per website version (`src/lib/offlinePages.ts`, `PagesOfflineSync`, cache `pfm-pages-<build>`, about 3 MB, skipped in low-data mode); an unsaved screen goes to Home by its own address; the last screen is restored at most once per app start. (2) *Links:* `RouteMemory` only acts when the app opened on `/`, so links to `/privacy`, `/delete-account` etc. are no longer replaced by the last screen. (3) *Testimonies:* the 5 made-up seed testimonies are hidden (`approved=false`, ids `seed-testimony-1..5`) and the seed file deleted; only real ones approved in Admin show. (4) Demo sign-in route deleted. (5) *Password guesses:* `src/lib/loginLimit.ts` + `supabase/login-attempts.sql` (run before deploying): per 15 minutes 8 tries per account and connection, 40 per account, 100 per connection; only one-way codes stored; sign-in still works if the table is missing. To unlock somebody at once: `truncate login_attempts;`. Tests: `tests/loginLimit.test.mts` (database part with `LOGIN_TEST_DATABASE_URL`), `tests/stability.test.mts` 6b |
 | next | **Play Store screenshots (2026-12-28):** 8 new phone screenshots in `store-assets/screenshots/` (1080×1920; home, guided prayer, write prayer points, alarms, offline Bible, listen, prayer verses, fasting), made from the owner's phone screenshots in a phone frame on navy and gold with headlines; old screenshots removed. How to remake: `store-assets/screenshot-source/README.md`. The owner uploads them in Play Console (Main store listing → Phone screenshots) |
 | next | **Prayer point popup fits (2026-12-28, web only):** owner request: no scrolling in the prayer-point popup (`PrayerReader.tsx`, used by Start-Up Prayer, Workshop and All Prayers). The text shrinks in 5% steps (down to half size, about 12px) until the whole prayer point fits; each point starts at the top after Next/Previous; the popup is at most 72% of the screen height with a lighter backdrop so the app shows around it; counter and buttons translated (`prayerReader.*`). Only a prayer too long even at half size can still scroll, so nothing is ever cut off |
 | next | **Bigger logo (2026-12-28, Android build 40 / 1.0.39):** the owner prefers the logo big even if a circle crop trims the outer edge of the ear cups. Website/Play/old-phone icons now 94% of the square (was 82%); adaptive phone icon 70dp tall (was 60dp). Service worker cache v6 |

@@ -2,9 +2,11 @@ import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 
-const secret = new TextEncoder().encode(
-  process.env.JWT_SECRET || "pfm-dev-jwt-secret-8f3a1c9e2b4d7f6a5c3e1b9d0a"
-);
+const secretText = process.env.JWT_SECRET || "pfm-dev-jwt-secret-8f3a1c9e2b4d7f6a5c3e1b9d0a";
+const secret = new TextEncoder().encode(secretText);
+
+/** For the one-way codes of the password-guess limit (lib/loginLimit.ts). */
+export const limiterSecret = () => secretText;
 
 export const AUTH_COOKIE = "pfm_token";
 export const TOKEN_MAX_AGE = 60 * 60 * 24 * 365; // 1 year — people stay signed in until they sign out
