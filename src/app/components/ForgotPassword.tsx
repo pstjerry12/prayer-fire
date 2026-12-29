@@ -75,7 +75,15 @@ export default function ForgotPassword({ identifier, onBack, onSuccess, googleBu
       <div>
         <h3 className="font-serif-heading text-lg font-bold text-ink">{t(sentTo ? 'forgot.codeTitle' : 'forgot.title')}</h3>
         <p className="text-ink-muted text-sm leading-relaxed mt-1">{sentTo ? t('forgot.codeSent', { email: sentTo }) : t('forgot.intro')}</p>
-        {sentTo && <p className="text-ink-muted text-xs leading-relaxed mt-1">{t('forgot.checkSpam')}</p>}
+        {sentTo && (
+          <div className="mt-3 flex items-start gap-3 bg-acc-soft border border-acc-edge rounded-xl p-3">
+            <span aria-hidden className="text-2xl leading-none">📩</span>
+            <div>
+              <p className="text-acc-strong text-base font-bold">{t('forgot.spamTitle')}</p>
+              <p className="text-ink-soft text-sm leading-relaxed mt-0.5">{t('forgot.checkSpam')}</p>
+            </div>
+          </div>
+        )}
       </div>
 
       {error && <div role="alert" className="bg-danger-soft border border-danger-edge rounded-xl p-3 text-danger text-xs">{tr(error)}</div>}
