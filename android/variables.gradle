@@ -18,6 +18,6 @@ ext {
     // ── Release versioning ────────────────────────────────────────────────
     // Bump BOTH on every Play Store upload. versionCode must always increase
     // (Google Play rejects a repeat), versionName is what users see.
-    appVersionCode = 40
-    appVersionName = "1.0.39"
+    appVersionCode = 41
+    appVersionName = "1.0.40"
 }
