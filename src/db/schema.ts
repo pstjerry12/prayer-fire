@@ -19,6 +19,16 @@ export const users = pgTable("users", {
   provider: text("provider").notNull().default("email"),
   role: text("role").notNull().default("user"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  // Sign-ins made before this moment no longer count (supabase/password-reset.sql).
+  passwordChangedAt: timestamp("password_changed_at", { withTimezone: true }),
+});
+
+// "Forgot password" codes (supabase/password-reset.sql, src/lib/passwordReset.ts).
+export const passwordResets = pgTable("password_resets", {
+  userId: text("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  codeHash: text("code_hash").notNull(),
+  tries: integer("tries").notNull().default(0),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
 
 // Prayer requests submitted to the global partner wall.

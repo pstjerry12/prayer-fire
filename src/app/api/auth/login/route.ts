@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { eq } from "drizzle-orm";
-import { db, pool } from "@/db";
-import { users } from "@/db/schema";
+import { pool } from "@/db";
+import { findAccount, normalizeIdentifier } from "@/lib/accounts";
 import { verifyPassword, signToken, limiterSecret, AUTH_COOKIE, TOKEN_MAX_AGE } from "@/lib/auth";
 import { allowLoginTry, clearLoginTries, connectionOf, loginKeys } from "@/lib/loginLimit";
 import { toAuthUser } from "@/lib/user";
@@ -25,8 +24,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const isEmail = identifier.includes("@");
-    const normalized = isEmail ? identifier.toLowerCase() : identifier.replace(/\D/g, "");
+    const normalized = normalizeIdentifier(identifier);
 
     // Before anything else, so guessing which accounts exist is limited too.
     const tries = loginKeys(normalized, connectionOf(request.headers), limiterSecret());
@@ -37,20 +35,14 @@ export async function POST(request: Request) {
       );
     }
 
-    const rows = await db
-      .select()
-      .from(users)
-      .where(isEmail ? eq(users.email, normalized) : eq(users.phone, normalized))
-      .limit(1);
-
-    if (rows.length === 0) {
+    const account = await findAccount(normalized);
+    if (!account) {
       return NextResponse.json(
         { error: "No account found with that email or phone number." },
         { status: 401 }
       );
     }
 
-    const account = rows[0];
     const valid = await verifyPassword(password, account.passwordHash);
     if (!valid) {
       // Accounts created with Google have a random password nobody knows, so a

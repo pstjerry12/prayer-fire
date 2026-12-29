@@ -35,8 +35,12 @@ export function loginKeys(account: string, connection: string, secret: string): 
   };
 }
 
-/** Counts this try. False when there have been too many. */
-export async function allowLoginTry(db: Queryable, keys: LoginKeys): Promise<boolean> {
+/** A one-way code for any other thing that is counted here. */
+export const limitKey = (kind: string, value: string, secret: string): string =>
+  createHmac("sha256", secret).update(`${kind}:${value}`).digest("hex");
+
+/** Counts one try against each rule. False when any of them has had too many in its window. (A window is at most one day.) */
+export async function allowTries(db: Queryable, rules: { key: string; max: number }[], minutes = LOGIN_WINDOW_MINUTES): Promise<boolean> {
   try {
     const { rows } = await db.query(
       `insert into login_attempts as a (key, count, window_start)
@@ -45,21 +49,25 @@ export async function allowLoginTry(db: Queryable, keys: LoginKeys): Promise<boo
          count = case when a.window_start < now() - make_interval(mins => $2) then 1 else a.count + 1 end,
          window_start = case when a.window_start < now() - make_interval(mins => $2) then now() else a.window_start end
        returning key, count`,
-      [[keys.accountAndConnection, keys.account, keys.connection], LOGIN_WINDOW_MINUTES]
+      [rules.map((r) => r.key), minutes]
     );
     if (Math.random() < 0.02) {
       await db.query("delete from login_attempts where window_start < now() - interval '1 day'");
     }
-    const tries = (key: string) => Number(rows.find((r) => r.key === key)?.count ?? 0);
-    return (
-      tries(keys.accountAndConnection) <= LOGIN_LIMITS.accountAndConnection &&
-      tries(keys.account) <= LOGIN_LIMITS.account &&
-      tries(keys.connection) <= LOGIN_LIMITS.connection
-    );
+    return rules.every((rule) => Number(rows.find((r) => r.key === rule.key)?.count ?? 0) <= rule.max);
   } catch (err) {
     console.error("login limit skipped", err);
     return true;
   }
+}
+
+/** Counts this password try. False when there have been too many. */
+export function allowLoginTry(db: Queryable, keys: LoginKeys): Promise<boolean> {
+  return allowTries(db, [
+    { key: keys.accountAndConnection, max: LOGIN_LIMITS.accountAndConnection },
+    { key: keys.account, max: LOGIN_LIMITS.account },
+    { key: keys.connection, max: LOGIN_LIMITS.connection },
+  ]);
 }
 
 /** The password was right: forget this person's wrong tries, and take this one back from the shared counts. */
