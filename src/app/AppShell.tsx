@@ -30,6 +30,8 @@ import NavProgress from './components/NavProgress';
 import PrefetchRoutes from './components/PrefetchRoutes';
 import BibleOfflineSync from './components/BibleOfflineSync';
 import PagesOfflineSync from './components/PagesOfflineSync';
+import PrayerBackupSync from './components/PrayerBackupSync';
+import PrayerBackupQuestion from './components/PrayerBackupQuestion';
 
 function Overlays() {
   const {
@@ -107,6 +109,7 @@ function Overlays() {
         onSendFeedback={() => { closeWhatsNew(); setShowFeedback(true); }}
       />
       <FeedbackModal isOpen={showFeedback} onClose={() => setShowFeedback(false)} user={user} />
+      <PrayerBackupQuestion blocked={anyModalOpen || signInRequired} />
       {!anyModalOpen && !signInRequired && <BottomNav />}
     </>
   );
@@ -145,6 +148,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       <RouteMemory />
       <SessionGuard />
       <StudySync />
+      <PrayerBackupSync />
       <VoicePreloader />
       <BillingSync />
       <PrayerAlarm />

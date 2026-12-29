@@ -19,6 +19,7 @@ Answer **Yes, the app uses advertising ID**, purpose **Advertising or marketing*
 Open **Data safety > Manage** and declare:
 - **Personal info:** name, email address, phone number. Collected (account). Not sold. Purpose: account management, app functionality.
 - **User-generated content:** prayer group posts, comments, prayer requests (altar requests). Collected and shared with other users in the group or alert.
+- **Other user-generated content (private prayers and notes):** collected, **optional** (prayer backup is off unless the person turns it on; My Study notes are backed up when signed in). Not shared. Purpose: App functionality. Encrypted in transit; people can ask for deletion.
 - **App activity:** prayer streaks, "I am praying" taps, in-app activity. Purpose: app functionality.
 - **Device or other IDs:** advertising ID (AdMob). Purpose: advertising. **Shared** with Google (AdMob).
 - **App info and performance:** crash logs and diagnostics from Google services, if shown in the form.

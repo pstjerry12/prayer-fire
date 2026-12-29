@@ -119,11 +119,17 @@ export async function apiLogout(): Promise<void> {
   clearSession();
 }
 
-export async function apiDeleteAccount(): Promise<void> {
+/** True only when the server really deleted the account. Sends the token too: see checkSession for why. */
+export async function apiDeleteAccount(): Promise<boolean> {
   try {
-    await fetch("/api/auth/account", { method: "DELETE" });
+    const token = getStoredToken();
+    const res = await fetch("/api/auth/account", {
+      method: "DELETE",
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
+    return res.ok;
   } catch {
-    // ignore network errors
+    return false;
   }
 }
 

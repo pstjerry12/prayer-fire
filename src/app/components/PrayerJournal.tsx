@@ -7,6 +7,8 @@ import {
   JOURNAL_KEY, MAX_TEXT, addEntry, answered, journalStats, parseJournal, removeEntry, serializeJournal, setAnswered,
   testimonyText, waitedPhrase, waiting, type JournalEntry,
 } from '@/lib/prayerJournal';
+import { JOURNAL_CHANGED_EVENT, JOURNAL_RESTORED_EVENT } from '@/lib/prayerBackupClient';
+import { usePrayerBackup } from '@/lib/usePrayerBackup';
 import { shareImageCard, shareToWhatsApp } from '@/lib/shareImage';
 import { useI18n } from '@/app/i18n';
 
@@ -14,10 +16,12 @@ const fmt = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 
 
 /**
  * "My Prayer Journal": write what you are praying for, mark it answered with the date, and share an answered prayer as a
- * testimony (anonymously, after admin approval), a picture, or on WhatsApp. Kept on this phone only.
+ * testimony (anonymously, after admin approval), a picture, or on WhatsApp. Kept on this phone only, unless the person
+ * turned on the optional prayer backup.
  */
 export default function PrayerJournal() {
   const { t } = useI18n();
+  const backup = usePrayerBackup();
   const [entries, setEntries] = useState<JournalEntry[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [text, setText] = useState('');
@@ -29,12 +33,17 @@ export default function PrayerJournal() {
 
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
-    try {
-      const list = parseJournal(window.localStorage.getItem(JOURNAL_KEY));
-      entriesRef.current = list;
-      setEntries(list);
-    } catch { /* storage blocked: start empty */ }
+    const read = () => {
+      try {
+        const list = parseJournal(window.localStorage.getItem(JOURNAL_KEY));
+        entriesRef.current = list;
+        setEntries(list);
+      } catch { /* storage blocked: start empty */ }
+    };
+    read();
     setLoaded(true);
+    window.addEventListener(JOURNAL_RESTORED_EVENT, read); // entries came back from the person's backup
+    return () => window.removeEventListener(JOURNAL_RESTORED_EVENT, read);
   }, []);
   /* eslint-enable react-hooks/set-state-in-effect */
 
@@ -42,6 +51,7 @@ export default function PrayerJournal() {
     entriesRef.current = next;
     setEntries(next);
     try { window.localStorage.setItem(JOURNAL_KEY, serializeJournal(next)); } catch { /* ignore */ }
+    window.dispatchEvent(new Event(JOURNAL_CHANGED_EVENT));
   }
 
   function say(id: string, m: string) {
@@ -78,7 +88,7 @@ export default function PrayerJournal() {
         <div className="w-11 h-11 rounded-xl bg-acc-soft flex items-center justify-center"><BookHeart className="w-6 h-6 text-acc-strong" /></div>
         <div>
           <h1 className="font-serif-heading text-2xl font-bold text-ink">{t('prayerJournal.myPrayerJournal')}</h1>
-          <p className="text-xs text-ink-muted">{t('prayerJournal.writeItDownWatchWhat')}</p>
+          <p className="text-xs text-ink-muted">{t(backup.on ? 'prayerJournal.writeItDownBackedUp' : 'prayerJournal.writeItDownWatchWhat')}</p>
         </div>
       </div>
 

@@ -32,7 +32,7 @@ export default function DeleteAccountPage() {
           <h2 className="font-serif-heading text-base font-bold text-ink">What gets deleted</h2>
           <ul className="list-disc pl-5 space-y-1.5 text-ink-soft text-sm leading-relaxed">
             <li>Your profile: name, email, phone and password.</li>
-            <li>Your online backups: sermon notes, bookmarks and highlights, and intercessory prayers.</li>
+            <li>Your online backups: sermon notes, bookmarks and highlights, intercessory prayers, and your prayer backup if you turned it on.</li>
             <li>Your prayer-group memberships, posts, comments, &quot;I&apos;m praying&quot; marks and check-ins, and the groups you lead (with their content).</li>
             <li>Your Global Prayer Alert taps and altar requests, your app-activity record and your reports.</li>
             <li>The link between your account and any feedback you sent (the message itself may stay, anonymously).</li>

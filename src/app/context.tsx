@@ -23,6 +23,7 @@ import type {
 import { DEFAULT_INTERCESSORY_CATEGORIES } from '@/app/data/bibleVerses';
 import { getDefaultCurrency, type Currency } from '@/app/data/pricingPlans';
 import type { PrayerAppointment } from '@/app/components/CustomizablePrayerSchedule';
+import { FAMILY_KEY, OTHERS_KEY, PRAYERS_CHANGED_EVENT, PRAYERS_KEY, PRAYERS_RESTORED_EVENT, readFamilyTree, readPrayerPoints, readPrayersForOthers } from '@/lib/prayerBackupClient';
 import { getStoredUser, checkSession, clearSession, apiLogout, apiDeleteAccount, storeSession, setLastLogin } from '@/lib/authClient';
 import { saveSongBlob, deleteSongBlob } from '@/lib/audioStore';
 import { listenAuthDeepLink, closeInAppBrowser } from '@/lib/capacitorAlarm';
@@ -143,18 +144,15 @@ const AppContext = createContext<AppContextValue | null>(null);
 export function AppProvider({ children }: { children: ReactNode }) {
   const [prayers, setPrayers] = useState<PrayerPoint[]>(() => {
     if (typeof window === 'undefined') return [];
-    const stored = localStorage.getItem('upp_prayer_points');
-    return stored ? JSON.parse(stored) : [];
+    return readPrayerPoints();
   });
   const [intercessoryPrayers, setIntercessoryPrayers] = useState<IntercessoryPrayer[]>(() => {
     if (typeof window === 'undefined') return [];
-    const stored = localStorage.getItem('upp_intercessory_prayers');
-    return stored ? JSON.parse(stored) : [];
+    return readPrayersForOthers();
   });
   const [categories, setCategories] = useState<IntercessoryCategory[]>(() => {
     if (typeof window === 'undefined') return DEFAULT_INTERCESSORY_CATEGORIES;
-    const stored = localStorage.getItem('upp_intercessory_categories');
-    return stored ? JSON.parse(stored) : DEFAULT_INTERCESSORY_CATEGORIES;
+    return readFamilyTree();
   });
   const [partnerRequests, setPartnerRequests] = useState<PartnerRequest[]>(() => {
     if (typeof window === 'undefined') return [];
@@ -385,14 +383,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // Persist data
   useEffect(() => {
-    localStorage.setItem('upp_prayer_points', JSON.stringify(prayers));
+    localStorage.setItem(PRAYERS_KEY, JSON.stringify(prayers));
   }, [prayers]);
+  // Prayers came back from the person's backup.
   useEffect(() => {
-    localStorage.setItem('upp_intercessory_prayers', JSON.stringify(intercessoryPrayers));
+    const onRestored = () => {
+      setPrayers(readPrayerPoints());
+      setIntercessoryPrayers(readPrayersForOthers());
+      setCategories(readFamilyTree());
+    };
+    window.addEventListener(PRAYERS_RESTORED_EVENT, onRestored);
+    return () => window.removeEventListener(PRAYERS_RESTORED_EVENT, onRestored);
+  }, []);
+  useEffect(() => {
+    localStorage.setItem(OTHERS_KEY, JSON.stringify(intercessoryPrayers));
   }, [intercessoryPrayers]);
   useEffect(() => {
-    localStorage.setItem('upp_intercessory_categories', JSON.stringify(categories));
+    localStorage.setItem(FAMILY_KEY, JSON.stringify(categories));
   }, [categories]);
+  // After the three lists above are saved: the optional backup listens (lib/prayerBackupClient.ts).
+  useEffect(() => {
+    window.dispatchEvent(new Event(PRAYERS_CHANGED_EVENT));
+  }, [prayers, intercessoryPrayers, categories]);
   useEffect(() => {
     localStorage.setItem('upp_partner_requests', JSON.stringify(partnerRequests));
   }, [partnerRequests]);
@@ -451,9 +463,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setFreeMode({ active: false, endsAt: null });
   };
 
-  const deleteAccount = () => {
+  const deleteAccount = async () => {
     if (!confirm(translateText(savedLang(), 'Are you absolutely sure? This will delete ALL your data permanently.'))) return;
-    if (user) apiDeleteAccount().catch(() => {});
+    // Wait for the server: clearing the phone and reloading first could cut the request off and leave the account behind.
+    if (user && !(await apiDeleteAccount())) {
+      alert(translateText(savedLang(), 'Your account was not deleted. Check your internet and try again.'));
+      return;
+    }
     localStorage.clear();
     window.location.reload();
   };

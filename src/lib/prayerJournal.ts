@@ -16,7 +16,7 @@ export type JournalEntry = {
 };
 
 export const JOURNAL_KEY = 'pfm_journal';
-export const MAX_ENTRIES = 500;
+export const MAX_ENTRIES = 2000; // two phones' journals can come together through the prayer backup
 export const MAX_TEXT = 1000;
 
 function clean(s: unknown, max: number): string {

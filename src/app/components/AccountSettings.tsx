@@ -21,6 +21,7 @@ import {
   MessageSquareHeart,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import PrayerBackupToggle from './PrayerBackupToggle';
 import { isLowDataSwitchOn, setLowData } from '@/lib/lowData';
 import { cn } from '../utils/cn';
 import { CURRENCIES, type Currency } from '../data/pricingPlans';
@@ -272,6 +273,7 @@ export default function AccountSettings({
             {/* Privacy */}
             <div className="space-y-2">
               <h3 className="text-ink-soft text-sm font-semibold">{t('accountSettings.privacyData')}</h3>
+              <PrayerBackupToggle />
               <button
                 onClick={onOpenPrivacy}
                 className="w-full flex items-center gap-3 p-3 bg-card-2 rounded-xl border border-edge text-left hover:bg-card-3"
