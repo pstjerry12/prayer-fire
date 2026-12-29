@@ -1,6 +1,8 @@
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { pool } from "@/db";
+import { signedInBeforeChange } from "@/lib/passwordReset";
 
 const secretText = process.env.JWT_SECRET || "pfm-dev-jwt-secret-8f3a1c9e2b4d7f6a5c3e1b9d0a";
 const secret = new TextEncoder().encode(secretText);
@@ -30,9 +32,20 @@ export async function signToken(payload: Record<string, unknown>): Promise<strin
 export async function verifyToken(token: string): Promise<Record<string, unknown> | null> {
   try {
     const { payload } = await jwtVerify(token, secret);
-    return payload as Record<string, unknown>;
+    return typeof payload.sub === "string" && !(await stillSignedIn(payload.sub, payload.iat)) ? null : (payload as Record<string, unknown>);
   } catch {
     return null;
+  }
+}
+
+/** False when the account is gone, or its password was changed after this sign-in (that signs out every other phone). */
+async function stillSignedIn(userId: string, issuedAt: unknown): Promise<boolean> {
+  try {
+    const { rows } = await pool.query("select password_changed_at from users where id = $1", [userId]);
+    return rows.length > 0 && !signedInBeforeChange(issuedAt, rows[0].password_changed_at);
+  } catch (err) {
+    console.error("session check skipped", err instanceof Error ? err.message : "unknown");
+    return true; // a database hiccup never signs anyone out
   }
 }
 

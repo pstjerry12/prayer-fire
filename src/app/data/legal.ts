@@ -126,6 +126,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     bullets: [
       'Hosting and database: Vercel and Supabase (servers outside Nigeria), which store and process data for us.',
       'Sign-in: Google, if you choose "Continue with Google".',
+      'Emails: if you ask to reset your password, the email with your code is delivered through Google (Gmail).',
       'Purchases: Google Play and RevenueCat.',
       'Donations: Flutterwave.',
       'Videos: YouTube (when you play a video).',
@@ -149,7 +150,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   },
   {
     title: '8. Passwords and security',
-    body: 'Passwords are hashed with bcrypt and never stored in plain text. Sign-in uses signed tokens in secure cookies. Access to member data inside prayer groups is enforced by the database itself. No system is perfectly secure; if there is a breach that puts your data at risk we will act on it and notify the people and authorities the law requires.',
+    body: 'Passwords are hashed with bcrypt and never stored in plain text. Sign-in uses signed tokens in secure cookies. Password-reset codes work once, for 30 minutes, and are stored only in scrambled form; changing your password signs out your other devices. Access to member data inside prayer groups is enforced by the database itself. No system is perfectly secure; if there is a breach that puts your data at risk we will act on it and notify the people and authorities the law requires.',
   },
   {
     title: '9. Your rights',

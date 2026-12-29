@@ -15,7 +15,8 @@ import {
 } from 'lucide-react';
 import { cn } from '../utils/cn';
 import { COUNTRY_CODES, DEFAULT_COUNTRY } from '@/lib/countryCodes';
-import { apiRegister, apiLogin, getLastLogin, AuthError, type AuthUser } from '@/lib/authClient';
+import ForgotPassword from './ForgotPassword';
+import { apiRegister, apiLogin, getLastLogin, getPendingReset, AuthError, type AuthUser } from '@/lib/authClient';
 import { startGoogleSignIn } from '@/lib/googleSignIn';
 import { TERMS_SECTIONS, PRIVACY_SECTIONS } from '@/app/data/legal';
 import LegalModal from './LegalModal';
@@ -32,7 +33,7 @@ interface Props {
   notice?: string | null;
 }
 
-type Mode = 'login' | 'register';
+type Mode = 'login' | 'register' | 'forgot';
 
 function GoogleButton() {
   const { t } = useI18n();
@@ -55,7 +56,7 @@ function GoogleButton() {
 
 export default function AuthModal({ isOpen, onClose, onSuccess, initialMode = 'login', gated = false, notice = null }: Props) {
   const { t, tr } = useI18n();
-  const [mode, setMode] = useState<Mode>(initialMode);
+  const [mode, setMode] = useState<Mode>(() => (getPendingReset() ? 'forgot' : initialMode)); // a code is waiting: go straight to it
   // Who last signed in on this device: their email/phone is filled in for them.
   const [remembered] = useState(() => getLastLogin());
   const [otherAccount, setOtherAccount] = useState(false);
@@ -197,10 +198,10 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialMode = 'l
               </div>
               <div>
                 <h2 className="font-serif-heading text-lg font-bold text-ink">
-                  {mode === 'login' ? 'Welcome Back' : t('ui.joinPrayerFire')}
+                  {mode === 'register' ? t('ui.joinPrayerFire') : t('authModal.welcomeBack')}
                 </h2>
                 <p className="text-ink-muted text-xs">
-                  {mode === 'login' ? t('ui.signInToContinueYour') : t('ui.createYourPrayerFireAccount')}
+                  {mode === 'register' ? t('ui.createYourPrayerFireAccount') : t('ui.signInToContinueYour')}
                 </p>
               </div>
             </div>
@@ -211,6 +212,9 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialMode = 'l
             )}
           </div>
 
+          {mode === 'forgot' ? (
+            <ForgotPassword identifier={identifier} onBack={() => switchMode('login')} onSuccess={onSuccess} googleButton={<GoogleButton />} />
+          ) : (<>
           {/* Tabs */}
           <div className="grid grid-cols-2 border-b border-edge shrink-0">
             <button
@@ -300,16 +304,19 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialMode = 'l
                     {showLoginPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
+                <div className="text-right">
+                  <button type="button" onClick={() => switchMode('forgot')} className="text-acc-strong text-sm font-semibold hover:underline">{t('forgot.link')}</button>
+                </div>
                 <button
                   type="submit"
                   disabled={loading}
                   className="w-full py-3 bg-acc text-on-acc rounded-xl font-bold hover:bg-acc-hover transition-all disabled:opacity-60 flex items-center justify-center gap-2"
                 >
                   {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-                  Sign In
+                  {t('authModal.signIn')}
                 </button>
                 <p className="text-center text-ink-muted text-xs">
-                  No account?{' '}
+                  {t('authModal.noAccount')}{' '}
                   <button type="button" onClick={() => switchMode('register')} className="text-acc-strong font-semibold hover:text-acc-strong">{t('authModal.createOne')}</button>
                 </p>
               </form>
@@ -466,6 +473,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess, initialMode = 'l
               >{t('authModal.continueAsGuest')}</button>
             )}
           </div>
+          </>)}
         </div>
       </div>
 

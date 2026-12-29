@@ -2,7 +2,7 @@
 //   LOGIN_TEST_DATABASE_URL=postgres://postgres@localhost/pftest node --experimental-strip-types tests/loginLimit.test.mts
 import { readFileSync } from "node:fs";
 import pg from "pg";
-import { allowLoginTry, clearLoginTries, connectionOf, loginKeys, LOGIN_LIMITS } from "../src/lib/loginLimit.ts";
+import { allowLoginTry, allowTries, clearLoginTries, connectionOf, limitKey, loginKeys, LOGIN_LIMITS } from "../src/lib/loginLimit.ts";
 
 let n = 0;
 function ok(cond: unknown, label: string) {
@@ -72,6 +72,11 @@ ok(people === 300, "300 honest people behind one mobile address all get in");
 let spray = 0;
 for (let i = 0; i < 150; i++) if (await allowLoginTry(pool, k(`v${i}@x`, "7.7.7.7"))) spray++;
 ok(spray === L.connection, "one machine trying many accounts is stopped at 100");
+
+const dayRule = [{ key: limitKey("reset-all-day", "all", "s"), max: 3 }];
+for (let i = 0; i < 3; i++) await allowTries(pool, dayRule, 1440);
+await pool.query("update login_attempts set window_start = now() - interval '3 hours'");
+ok(!(await allowTries(pool, dayRule, 1440)), "a daily limit still counts after 3 hours");
 
 const { rows } = await pool.query("select relrowsecurity r, (select count(*)::int from pg_policies where tablename='login_attempts') p, has_table_privilege('anon','login_attempts','select') a from pg_class where relname='login_attempts'");
 ok(rows[0].r === true && rows[0].p === 0 && rows[0].a === false, "nobody but the server can read the table");

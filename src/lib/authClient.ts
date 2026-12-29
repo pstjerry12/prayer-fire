@@ -110,6 +110,48 @@ export async function apiLogin(identifier: string, password: string): Promise<Au
   return data;
 }
 
+// ── "Forgot password" ──
+const RESET_KEY = "pfm_reset";
+const RESET_KEPT_MS = 30 * 60_000; // as long as the code works (RESET_MINUTES)
+
+/** A code was sent and not used yet: { who asked, where it went }. */
+export function getPendingReset(): { identifier: string; sentTo: string } | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const v = JSON.parse(localStorage.getItem(RESET_KEY) ?? "null") as { identifier: string; sentTo: string; at: number } | null;
+    return v?.identifier && v.sentTo && Date.now() - v.at < RESET_KEPT_MS ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearPendingReset(): void {
+  try {
+    localStorage.removeItem(RESET_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+/** Emails a code; returns the hidden form of the address it went to ("m***@gmail.com"). */
+export async function apiForgotPassword(identifier: string, lang: string): Promise<string> {
+  const { sentTo } = await post<{ sentTo: string }>("/api/auth/forgot-password", { identifier, lang });
+  try {
+    localStorage.setItem(RESET_KEY, JSON.stringify({ identifier, sentTo, at: Date.now() }));
+  } catch {
+    // only means the code step is not remembered if the app closes
+  }
+  return sentTo;
+}
+
+/** Sets the new password and signs this phone in. */
+export async function apiResetPassword(identifier: string, code: string, password: string): Promise<AuthResult> {
+  const data = await post<AuthResult>("/api/auth/reset-password", { identifier, code, password });
+  clearPendingReset();
+  storeSession(data.token, data.user);
+  return data;
+}
+
 export async function apiLogout(): Promise<void> {
   try {
     await fetch("/api/auth/logout", { method: "POST" });
